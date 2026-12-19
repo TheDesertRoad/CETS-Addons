@@ -19,8 +19,6 @@ local PartEffGasLeak = "gascan_gasleak2"
 if SERVER then
 function ENT:Initialize()
 	self:SetModel("models/misc/cube025x05x025.mdl")
-	self:PhysicsInit( SOLID_VPHYSICS )
-	self:SetMoveType( MOVETYPE_VPHYSICS )
 	self:SetSolid( SOLID_VPHYSICS )
 	self:SetCollisionGroup( COLLISION_GROUP_WEAPON )
 	self:SetNoDraw( true )

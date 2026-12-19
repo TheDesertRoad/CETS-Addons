@@ -15,6 +15,31 @@ SWEP.ViewModel 			= "models/weapons/c_smg2.mdl"
 SWEP.WorldModel 		= "models/weapons/w_smg2.mdl"
 SWEP.ReplacementWeapon = false
 --------------------------------------------------------------------------------|
+SWEP.VanillaStyleRecoil = {
+	MaxVerticalKick = 3,
+	MaxHorizontalKick = 3,
+	HorizontalKickDivisor = 3,
+	SlideLimit = 5,
+
+	KickMinX = 0.4,
+	KickMinY = 0.4,
+	KickMinZ = 0.1,
+
+	PunchScale = 0.3,
+	Dampen = 1,
+	Scale = 1,
+
+	PitchLimit = 24,
+	YawLimit = 3,
+	RollLimit = 1,
+
+	GapMultiplier = 1.75,
+	MinResetGap = 0.15,
+
+	RandomYaw = true,
+	RandomRoll = true
+}
+--------------------------------------------------------------------------------|
 SWEP.Primary.Damage				= GetConVar("sk_plr_cets_dmg_mp5k"):GetInt() -- Damage
 SWEP.Primary.ClipSize			= GetConVar("sk_max_cets_mp5k"):GetInt() -- Max amount of bullets per clip
 SWEP.Primary.Delay				= 0.09 -- Time until it can shoot again
@@ -183,19 +208,15 @@ function SWEP:PrimaryAttack(UseAlt)
 		end
 		self.Owner:FireBullets( bullet );
 	end
-
-		local PlayerPos = self.Owner:GetShootPos()
-		local PlayerAim = self.Owner:GetAimVector()
- 
-		local rnda = self.Primary.Recoil * -1 
-		local rndb = self.Primary.Recoil * math.random(-1, 1) 
-	
 		self:TakePrimaryAmmo(1) 
+
+		if SERVER then
+			CETS.VanillaStyleRecoil.Apply(self, owner)
+		end
 
 		self:ShootEffects()	
 		self.Weapon:MuzzleFlash()	
 		self:EmitSound(Sound(self.Primary.Sound)) 
-		self.Owner:ViewPunch( Angle( rnda,rndb,rnda ) ) 
 		self.Weapon:SendWeaponAnim(ACT_VM_PRIMARYATTACK)
 		self.Owner:SetAnimation( PLAYER_ATTACK1 );
 		self:SetNextPrimaryFire( CurTime() + self.Primary.Delay )

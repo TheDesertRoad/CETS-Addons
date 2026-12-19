@@ -1,0 +1,6 @@
+"VertexLitGeneric"
+{
+	"$baseTexture" "models/weapons/c_hl1_crossbow/v_crossbow_Reference"
+	"$bumpmap" "models/weapons/c_hl1_crossbow/v_crossbow_Reference_normal"
+	"$phong" "1"
+}

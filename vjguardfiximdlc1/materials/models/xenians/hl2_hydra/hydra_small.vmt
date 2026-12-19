@@ -10,39 +10,37 @@ VertexLitGeneric
 	//"$selfIllumFresnelMinMaxExp" "[0.2 2.2 3]" // 0.0 1.0 1.0 is the default
 	//"$selfillumtint"	"[1.15 1.15 0.55]"
 	"$phong"     "1"
-	"$phongexponent"   "20"
-	"$phongboost"   "6"
-	"$phongfresnelranges"   "[.1 1 1]"
+	"$phongexponent"   "12"
+	"$phongboost"   "12"
+	"$phongfresnelranges"   "[.1 1 2]"
 	"$rimlight" "1"
 	"$rimlightexponent" "5"
-	"$rimlightboost" "5"
-	"$envmap" "env_cubemap"
-	"$envmaptint" "[.6 .6 .6]"
+	"$rimlightboost" "12"
 	"$lightwarptexture" "Models/antlion/antlion_worker_warp"
 
 	$detail models\xenians/hl2_hydra\hydra_skin
-	$detailblendmode 5
+	$detailblendmode 1
 	$detailblendfactor 1
-	$detailscale 0.9
+	$detailscale 0.4
 	
 	$detailglowfactor 0
 	$livenpcfactor 0
 	
-	$detailglowadd -0.6
+	$detailglowadd -0.4
 		
 	Proxies
 	{
 		"TextureScroll"
 		{
 			"texturescrollvar" "$basetexturetransform"
-			"texturescrollrate" -0.054
+			"texturescrollrate" -0.084
 			"texturescrollangle" 0
 		}
 
 		"TextureScroll"
 		{
 			"texturescrollvar" "$detailtexturetransform"
-			"texturescrollrate" 0.05
+			"texturescrollrate" 0.08
 			"texturescrollangle" 90
 		}
 
@@ -56,7 +54,7 @@ VertexLitGeneric
 		{
 			sineperiod 6
 			sinemin 0.5
-			sinemax 2.0
+			sinemax 12.0
 			resultVar $detailglowfactor
 		}
 		

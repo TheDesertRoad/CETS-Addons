@@ -84,12 +84,24 @@ game.AddAmmoType( {
 	maxsplash = 5
 } )
 
+game.AddAmmoType( {
+	name = 'ExBow_Arrow_CETS',
+	dmgtype = DMG_BLAST,
+	tracer = TRACER_NONE,
+	plydmg = 0,
+	npcdmg = 0,
+	force = 100,
+	maxcarry = 35,
+	minsplash = 10,
+	maxsplash = 5
+} )
+
 //TAU
 sound.Add( {
     name = "Cets_Weapon_Tau.Fire",
     channel = CHAN_WEAPON,
     volume = 1.0,
-    pitch = math.random(100, 105),
+    pitch = math.random(90, 110),
     soundlevel = SNDLVL_GUNFIRE,
     sound = {"weapons/gauss/fire1.wav"}
 } )
@@ -116,7 +128,7 @@ sound.Add( {
     name = "Cets_Weapon_Tau.FireAlt",
     channel = CHAN_WEAPON,
     volume = 1.0,
-    pitch =	100,
+    pitch =	math.random(90, 110),
     soundlevel = SNDLVL_GUNFIRE,
     sound = {"weapons/gauss/overcharged01.wav", "weapons/gauss/overcharged02.wav"}
 } )
@@ -241,6 +253,56 @@ sound.Add( {
 	volume = VOL_NORM,
 	soundlevel = SNDLVL_NORM,
 	sound = "hl1/weapons/sniper_zoom.wav"
+} )
+
+// Xbow
+
+sound.Add( {
+	name = "Cets_Weapon_XBow.Single",
+	channel = CHAN_WEAPON,
+	volume = VOL_NORM,
+	soundlevel = SNDLVL_GUNFIRE,
+	sound = "weapons/crossbow/fire1.wav"
+} )
+
+sound.Add( {
+	name = "Cets_Weapon_Sniper_Rifle.Bolt1",
+	channel = CHAN_ITEM,
+	volume = VOL_NORM,
+	soundlevel = SNDLVL_NORM,
+	sound = "hl1/weapons/sniper_bolt1.wav"
+} )
+
+sound.Add( {
+	name = "Cets_Weapon_Sniper_Rifle.Bolt2",
+	channel = CHAN_ITEM,
+	volume = VOL_NORM,
+	soundlevel = SNDLVL_NORM,
+	sound = "hl1/weapons/sniper_bolt2.wav"
+} )
+
+sound.Add( {
+	name = "Cets_Weapon_XBow.Reload",
+	channel = CHAN_AUTO,
+	volume = VOL_NORM,
+	soundlevel = SNDLVL_NORM,
+	sound = "weapons/crossbow/reload1.wav"
+} )
+
+sound.Add( {
+	name = "Cets_Weapon_XBow.Reload_Second",
+	channel = CHAN_ITEM,
+	volume = VOL_NORM,
+	soundlevel = SNDLVL_NORM,
+	sound = "hl1/weapons/m4a1_clipout.wav"
+} )
+
+sound.Add( {
+	name = "Cets_Weapon_XBow.Reload_Third",
+	channel = CHAN_ITEM,
+	volume = VOL_NORM,
+	soundlevel = SNDLVL_NORM,
+	sound = "hl1/weapons/mac10_boltpull.wav"
 } )
 
 local EMETA = FindMetaTable("Entity")

@@ -6,13 +6,14 @@ include("shared.lua")
 	without the prior written consent of the author, unless otherwise indicated for stand-alone materials.
 -----------------------------------------------*/
 ENT.Model = {"models/combine_hunter.mdl"}
-ENT.StartHealth =  GetConVar("sk_combine_guard_health"):GetInt()
+ENT.StartHealth =  GetConVar("sk_cets_hunt_s_health"):GetInt()
 ENT.Weapon_Accuracy  = 2
 ---------------------------------------------------------------------------------------------------------------------------------------------
 ENT.AnimTbl_GrenadeAttack = {"grenthrow"}
 ENT.GrenadeAttackAttachment = "anim_attachment_LH"
 ENT.TimeUntilGrenadeIsReleased = 0.82 -- Time until the grenade is released
 ENT.GrenadeAttackEntity = "obj_vj_cets_extractor_sonic" -- The entity that the SNPC throws | Half Life 2 Grenade: "npc_grenade_frag"
+ENT.NumGrenades = 5
 
 ENT.IsMedic = true
 ENT.AnimTbl_Medic_GiveHealth = {"harassfront1"} -- Animations is plays when giving health to an ally
@@ -37,6 +38,7 @@ ENT.SoundTbl_MedicOnHeal = "hl1/items/smallmedkit2.wav"
 function ENT:Init()
 	self:SetSpawnEffect(true)
 	self:Give("weapon_vj_cets_ar2")
+	self.GrenadesThrown = 0
 end
 ---------------------------------------------------------------------------------------------------------------------------------------------
 function ENT:Controller_IntMsg(ply, controlEnt)

@@ -326,7 +326,7 @@ end
 if CLIENT then
 	local aimPos = Vector(-9, 0, -32)
 	local aimAng = Angle(0, 0, 0)
-	local matLaser = Material("sprites/baku_burntcer_smoke")
+	local matLaser = Material("effects/bluelaser2")
 	local matSprite = Material("sprites/blueglow2")
 	local laserColor = Color(100, 220, 255, 64)
 	local spriteColor = Color(0, 64, 255, 255)
@@ -344,7 +344,7 @@ function SWEP:OnDrawWorldModel()
 				filter = self,
 			})
 			render.SetMaterial(matLaser)
-			render.DrawBeam(attachPos, tr.HitPos, 2, 0, 5, laserColor)
+			render.DrawBeam(attachPos, tr.HitPos, 3, 0, 5, laserColor)
 			render.SetMaterial(matSprite)
 			render.DrawSprite(attachPos, 3, 3, spriteColor)
 			if tr.Hit == true then

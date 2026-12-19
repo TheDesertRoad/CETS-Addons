@@ -66,6 +66,16 @@ ENT.SoundTbl_Idle = {
 	"npc/alien_controller/con_idle5.wav",
 }
 
+ENT.SoundTbl_IdleDialogue = {
+	"npc/alien_controller/vortigese01.wav",
+	"npc/alien_controller/vortigese02.wav",
+	"npc/alien_controller/vortigese03.wav",
+	"npc/alien_controller/vortigese04.wav",
+	"npc/alien_controller/vortigese05.wav",
+}
+
+ENT.SoundTbl_IdleDialogueAnswer = ENT.SoundTbl_IdleDialogue
+
 ENT.SoundTbl_Alert = {
 	"npc/alien_controller/con_alert1.wav",
 	"npc/alien_controller/con_alert2.wav",

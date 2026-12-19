@@ -1,0 +1,19 @@
+VertexLitGeneric
+{
+	$basetexture "models\thekins\water/blob_surface_erase"
+	$envmap "models\thekins\water/paint_envmap_hdr"
+	$envmaptint "[.0023 .0023 .0023]"
+	$surfaceprop glass
+	"%keywords" Portal2
+	$nocull 0
+	$additive 0
+	$phong 1
+	$bumpmap "models/thekins/water/blob_surface_normal"
+	$phongexponent 200
+	$phongboost 1
+	$phongtint "[.4, .2, .4]"
+
+	$rimlight               1
+	$rimlightexponent       2
+	$rimlightboost          4.5
+}

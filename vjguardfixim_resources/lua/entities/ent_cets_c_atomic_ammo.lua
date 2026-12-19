@@ -51,6 +51,6 @@ end
 
 function ENT:OnRemove()
 	if SERVER and IsValid( self.User ) then
-		self.User:GiveAmmo( 30, "UraniumEnergy_CETS" )
+		self.User:GiveAmmo( 30, "GaussEnergy" )
 	end
 end

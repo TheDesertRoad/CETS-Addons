@@ -1,8 +1,8 @@
 "VertexLitGeneric"
 {
-	"$baseTexture" "models\HEV/HEV_helmet"
+	"$baseTexture" "models/HEV/hd/HEV_helmet"
 	"$Nocull" 1
-	"$bumpmap" "models\HEV/HEV_helmet_normal"
+	"$bumpmap" "models/HEV/hd/HEV_helmet_normal"
 	"$halflambert" "1"
 	"$phong" "1"
 	"$phongexponent" "25"

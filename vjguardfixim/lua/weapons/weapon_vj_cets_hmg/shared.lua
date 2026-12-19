@@ -20,6 +20,31 @@ SWEP.WorldModel 		= "models/weapons/w_hmg1.mdl"
 SWEP.ReplacementWeapon = false
 SWEP.ViewModelFOV			= 54
 --------------------------------------------------------------------------------|
+SWEP.VanillaStyleRecoil = {
+	MaxVerticalKick = 7,
+	MaxHorizontalKick = 7,
+	HorizontalKickDivisor = 3,
+	SlideLimit = 5,
+
+	KickMinX = 0.8,
+	KickMinY = 0.8,
+	KickMinZ = 0.4,
+
+	PunchScale = 0.6,
+	Dampen = 1,
+	Scale = 1,
+
+	PitchLimit = 32,
+	YawLimit = 5,
+	RollLimit = 4,
+
+	GapMultiplier = 1.75,
+	MinResetGap = 0.15,
+
+	RandomYaw = true,
+	RandomRoll = true
+}
+--------------------------------------------------------------------------------|
 SWEP.Primary.Sound				= "Cets_Weapon_HMG1.Fire"
 SWEP.Primary.Damage		= GetConVar("sk_plr_cets_dmg_hmg"):GetInt()
 SWEP.Primary.NumShots		= 1						
@@ -220,21 +245,34 @@ function SWEP:PrimaryAttack(UseAlt)
 			self.Owner:FireBullets( bullet );
 		end
 
-		local PlayerPos = self.Owner:GetShootPos()
-		local PlayerAim = self.Owner:GetAimVector()
- 
-		local rnda = self.Primary.Recoil * -1 
-		local rndb = self.Primary.Recoil * math.random(-1, 1) 
-	
 		self:TakePrimaryAmmo(1) 
 
 		self:ShootEffects()	
 		self.Weapon:MuzzleFlash()	
 		self:EmitSound(Sound(self.Primary.Sound)) 
-		self.Owner:ViewPunch( Angle( rnda,rndb,rnda ) ) 
 		self.Weapon:SendWeaponAnim(ACT_VM_PRIMARYATTACK)
 		self.Owner:SetAnimation( PLAYER_ATTACK1 );
 		self:SetNextPrimaryFire( CurTime() + self.Primary.Delay )
+
+		if SERVER then
+			CETS.VanillaStyleRecoil.Apply(self, owner)
+
+			if IsValid(owner) && owner:IsPlayer() && owner:Alive() then
+				local pushForce = 24
+
+				if pushForce > 0 and not owner:InVehicle() then
+					local pushDirection = owner:GetAimVector()
+					pushDirection.z = 0
+
+					if pushDirection:LengthSqr() > 0.001 then
+						pushDirection:Normalize()
+	
+						local airMultiplier = owner:OnGround() && 1 or (self.RecoilPushAirMultiplier or 0.5)
+						owner:SetVelocity(-pushDirection * pushForce * airMultiplier)
+					end
+				end
+			end
+		end
 	end
 
 	local ang = self:GetOwner():EyeAngles()
@@ -432,7 +470,7 @@ function SWEP:Holster()
 	//self:SendWeaponAnim(ACT_VM_HOLSTER)
 	return self:OnHolster(newWep) != true
 end
---------------------------------------------------------------------------------|
+---------------------------------------------------------------------------------------------------------------------------------------------
 if CLIENT then
 	function SWEP:Think()
 		if self.Owner ~= LocalPlayer() then return end
@@ -441,39 +479,37 @@ if CLIENT then
 		local dlight = DynamicLight(self:EntIndex())
 
 		if dlight then
-			dlight.pos = EyePos()
+			dlight.pos = self.Owner:GetPos()
 			dlight.r = 48
 			dlight.g = 58
 			dlight.b = 255
 			dlight.brightness = 0
-			dlight.Size = 2048
+			dlight.Size = 1024
 			dlight.Decay = 0
 			dlight.DieTime = CurTime() + 0.1
 		end
 	end
 
-	function SWEP:CreateWeaponSelectionFonts(height)
-		local scale = (height*0.8)/64 --ScrH()/480
-		
-		surface.CreateFont("CETS_HMGfont_Glow", {
-			font = "CETS",
-			size = math.min(38*scale, 150), --165
-			weight = 500,
-			antialias = true,
-			additive = true,
-			blursize = 5*scale,
-			scanlines = 2*scale
-		})
+	local scale = (ScrH() * 0.8) / 480
+	local fontSize = math.Clamp(48 * scale, 4, 150)
 
-		surface.CreateFont("CETS_HMGfont", {
-			font = "CETS",
-			size = math.min(38*scale, 150), --150
-			weight = 500,
-			antialias = true,
-			additive = true
-		})
-		
-	end
+	surface.CreateFont("CETS_HEAVYMACHINEGUNfont_Glow", {
+		font = "CETS",
+		size = fontSize,
+		weight = 500,
+		antialias = true,
+		additive = true,
+		blursize = 5 * scale,
+		scanlines = 2 * scale
+	})
+
+	surface.CreateFont("CETS_HEAVYMACHINEGUNfont", {
+		font = "CETS",
+		size = fontSize,
+		weight = 500,
+		antialias = true,
+		additive = true
+	})
 
 	local function GetHUDColor()
 		local path = "resource/ClientScheme.res"
@@ -483,6 +519,7 @@ if CLIENT then
 		end
 
 		local contents = file.Read(path, "GAME")
+
 		if not contents then
 			return Color(255, 220, 0, 220)
 		end
@@ -496,26 +533,20 @@ if CLIENT then
 		return Color(tonumber(r), tonumber(g), tonumber(b), tonumber(a))
 	end
 
-	local prevScrH = nil
+	local hudColor = GetHUDColor()
+	local glowColor = Color(hudColor.r, hudColor.g, hudColor.b, 255)
+	local normalColor = Color(hudColor.r, hudColor.g, hudColor.b, hudColor.a)
 
-	SWEP.DrawWeaponSelection = function(self, x, y, w, h, alpha)
-		if h != prevScrH then
-			self:CreateWeaponSelectionFonts(h)
-			prevScrH = h
-		end
-			local hudColor = GetHUDColor()
-		
-			r = hudColor.r
-			g = hudColor.g
-			b = hudColor.b
-
-		local glowAlpha = 255
+	function SWEP:DrawWeaponSelection(x, y, w, h, alpha)
+		self.PrintName = "HMG"
 
 		local icon = "c"
 		local cx = x + w / 2
 		local cy = y + h / 2
 
-		draw.SimpleText(icon, "CETS_HMGfont_Glow", cx, cy, Color(r, g, b, glowAlpha), TEXT_ALIGN_CENTER, TEXT_ALIGN_CENTER)
-		draw.SimpleText(icon, "CETS_HMGfont", cx, cy, Color(r, g, b, alpha), TEXT_ALIGN_CENTER, TEXT_ALIGN_CENTER)
+		normalColor.a = alpha or 255
+
+		draw.SimpleText(icon, "CETS_HEAVYMACHINEGUNfont_Glow", cx, cy, glowColor, TEXT_ALIGN_CENTER, TEXT_ALIGN_CENTER)
+		draw.SimpleText(icon, "CETS_HEAVYMACHINEGUNfont", cx, cy, normalColor, TEXT_ALIGN_CENTER, TEXT_ALIGN_CENTER)
 	end
 end

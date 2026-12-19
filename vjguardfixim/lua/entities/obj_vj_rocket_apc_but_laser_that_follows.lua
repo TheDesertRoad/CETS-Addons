@@ -38,11 +38,15 @@ function ENT:CustomOnInitialize()
 		local timer_name = "vj_timer_rock" .. self:EntIndex()
 		timer.Create(timer_name, 0.05, 0, function()
 			if IsValid(self) && self.Target && IsValid(self.Target) then
-
 				local own = self:GetOwner()
 				local enemyvisible = false
-				if IsValid(own) && IsValid(own:GetEnemy()) then
-					enemyvisible = own:Visible(own:GetEnemy())
+
+				if IsValid(own) && isfunction(own.GetEnemy) then
+					local ownerEnemy = own:GetEnemy()
+
+					if IsValid(ownerEnemy) then
+						enemyvisible = own:Visible(ownerEnemy)
+					end
 				end
 
 				if enemyvisible then
@@ -67,10 +71,6 @@ function ENT:CustomOnInitialize()
 end
 ---------------------------------------------------------------------------------------------------------------------------------------------
 function ENT:CustomOnThink()
-	if self:GetPhysicsObject():GetAngleVelocity() != Vector(0,0,0) then
-		self:Remove()
-	end
-
 	local trackedEnt = self.Track_Ent
 	-- Homing Behavior
 

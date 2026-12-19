@@ -61,10 +61,10 @@ ENT.AnimTbl_MeleeAttack = "attack"
 
 ENT.GibOnDeathFilter = false
 
-ENT.SoundTbl_MeleeAttack = {"npc/barnacle/bcl_chew1.wav", "npc/barnacle/bcl_chew2.wav", "npc/barnacle/bcl_chew3.wav"}
+ENT.SoundTbl_MeleeAttack = {"hl1/debris/bustflesh1.wav", "hl1/debris/bustflesh2.wav"}
 ENT.SoundTbl_MeleeAttackMiss = "weapons/iceaxe/iceaxe_swing1.wav"
 ENT.SoundTbl_Pain = {"npc/zombigaunt/hurt1.wav", "npc/zombigaunt/hurt2.wav", "npc/zombigaunt/hurt3.wav", "npc/zombigaunt/hurt4.wav", "npc/zombigaunt/hurt5.wav"}
-ENT.SoundTbl_Idle = "npc/zombigaunt/ranged2.wav"
+ENT.SoundTbl_Idle = {"npc/reviver/idle_01.wav", "npc/reviver/idle_02.wav", "npc/reviver/idle_03.wav", "npc/reviver/idle_04.wav", "npc/reviver/idle_05.wav", "npc/reviver/idle_06.wav"}
 ENT.SoundTbl_Death = "npc/barnacle/bcl_die1.wav"
 
 ENT.MainSoundPitch = 100
@@ -76,7 +76,7 @@ ENT.PainSoundPitch = 40
 ENT.PainSoundLevel = 40
 ENT.DeathSoundPitch = 50
 ENT.DeathSoundLevel = 60
-ENT.MeleeAttackSoundPitch = 90
+ENT.MeleeAttackSoundPitch = 100
 ---------------------------------------------------------------------------------------------------------------------------------------------
 function ENT:Init()
 	self:SetSpawnEffect(true)

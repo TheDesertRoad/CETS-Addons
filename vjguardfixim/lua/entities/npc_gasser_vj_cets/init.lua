@@ -25,6 +25,7 @@ ENT.GrenadeAttackEntity = "obj_vj_gasser_extractor" -- The entity that the SNPC 
 ENT.ThrowGrenadeChance = 1 -- Chance that it will throw the grenade | Set to 1 to throw all the time
 ENT.GrenadeAttackMinDistance = 100 -- Min distance it can throw a grenade
 ENT.GrenadeAttackMaxDistance = 1500 -- Max distance it can throw a grenade
+ENT.NumGrenades = 8
 
 ENT.CanUseSecondaryOnWeaponAttack = false -- Can the NPC use a secondary fire if it's available?
 
@@ -45,6 +46,8 @@ function ENT:Init()
 	self.gascan:SetCollisionGroup(COLLISION_GROUP_WEAPON)
 	self.gascan:Spawn()
 	self.gascan:Activate()
+
+	self.GrenadesThrown = 0
 end
 ---------------------------------------------------------------------------------------------------------------------------------------------
 function ENT:Controller_IntMsg(ply, controlEnt)

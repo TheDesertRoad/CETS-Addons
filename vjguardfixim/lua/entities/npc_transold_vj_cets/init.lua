@@ -6,7 +6,7 @@ include("shared.lua")
 	without the prior written consent of the author, unless otherwise indicated for stand-alone materials.
 -----------------------------------------------*/
 ENT.Model = {"models/hl2_combine_transitionperiod.mdl"}
-ENT.StartHealth = GetConVar("sk_combine_s_health"):GetInt()
+ENT.StartHealth = GetConVar("sk_cets_trans_s_health"):GetInt()
 ENT.Weapon_Accuracy = 2
 ENT.Weapon_MinDistance = 8 -- Min distance it can fire a weapon
 ENT.Weapon_MaxDistance = 1500 -- Max distance it can fire a weapon
@@ -25,6 +25,7 @@ ENT.MeleeAttackDistance = 30 -- How close does it have to be until it attacks?
 ENT.MeleeAttackDamageDistance = 30 -- How far does the damage go?
 
 ENT.GrenadeAttackEntity = "npc_grenade_frag" -- The entity that the SNPC throws | Half Life 2 Grenade: "npc_grenade_frag"
+ENT.NumGrenades = 5
 
 ENT.ItemDropsOnDeath_EntityList = {
 	"item_battery",
@@ -40,6 +41,7 @@ ENT.Weapon_Rand = Weapon_None
 ---------------------------------------------------------------------------------------------------------------------------------------------
 function ENT:Init()
 	self:SetSpawnEffect(true)
+	self.GrenadesThrown = 0
 
 	local flags = self:GetSpawnFlags()
 

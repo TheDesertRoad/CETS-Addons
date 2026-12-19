@@ -104,7 +104,6 @@ function ENT:HealCombineDamageOthers()
 				ent:SetHealth(ent:Health() + amount)
 			end
 
-			-- Green healing effect
 			local effect = EffectData()
 			effect:SetOrigin(ent:WorldSpaceCenter())
 			effect:SetScale(1)

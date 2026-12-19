@@ -47,6 +47,11 @@ ENT.BreathSoundLevel = 100
 
 ENT.SoundTbl_Breath = {"weapons/misc/fire_loop.wav"}
 ENT.SoundTbl_Death = {"weapons/misc/fire_fadeout.wav"}
+
+ENT.BurnTime = 6
+
+ENT.AliveTimeMin = 6
+ENT.AliveTimeMax = 12
 ---------------------------------------------------------------------------------------------------------------------------------------------
 local defAngle = Angle(0, 0, 0)
 local vecZ4 = Vector(0, 0, 4)
@@ -68,41 +73,21 @@ function ENT:CustomOnInitialize ()
 		filter = self
 	})
 	util.Decal(VJ.PICK("VJ_CETS_BurntScorch1"), tr.HitPos + tr.HitNormal, tr.HitPos - tr.HitNormal)
+
+	self.AliveTime = math.random(self.AliveTimeMin, self.AliveTimeMax)
+
+	timer.Simple(self.AliveTime, function()
+		if not IsValid(self) then return end
+
+		self:Remove()
+	end)
 end
 ---------------------------------------------------------------------------------------------------------------------------------------------
 function ENT:CustomOnThink()
 	self:AddFlags(FL_NOTARGET)
 	self:RemoveFlags(FL_AIMTARGET)
 
-	util.VJ_SphereDamage(self,self,self:GetPos(),36,0.4,DMG_BURN,true,true, {Force = 1}, function(ent) if !ent:IsOnFire() && (ent:IsPlayer() or ent:IsNPC()) then ent:Ignite(4) end end)
-
-	if self:IsOnGround() then
-		self.MovementType = VJ_MOVETYPE_STATIONARY
-		self.SightDistance = 1 
-		self.CallForHelp = false
-		self:VJ_TASK_IDLE_STAND("TASK_IDLE_STAND")
-		self:SetVelocity(Vector(0,0,1))
-		self.Bleeds = false
-		self.DisableChasingEnemy = true
-		self.HasLeapAttack = false
-		self.GodMode = false
-		self:TakeDamage(5)
-		self:SetGravity(0)
-		self:SetGravity(1)
-	else
-		self.MovementType = VJ_MOVETYPE_STATIONARY
-		self.SightDistance = 1 
-		self.CallForHelp = false
-		self:VJ_TASK_IDLE_STAND("TASK_IDLE_STAND")
-		self:SetVelocity(Vector(0,0,1))
-		self.Bleeds = false
-		self.DisableChasingEnemy = true
-		self.HasLeapAttack = false
-		self:TakeDamage(25)
-		self.GodMode = false
-		self:SetGravity(0)
-		self:SetGravity(1)
-	end
+	util.VJ_SphereDamage(self,self,self:GetPos(),36,0.4,DMG_BURN,true,true, {Force = 1}, function(ent) if !ent:IsOnFire() && (ent:IsPlayer() or ent:IsNPC()) then ent:Ignite(self.BurnTime) end end)
 
 	if self:WaterLevel() > 1 then
 		self.MovementType = VJ_MOVETYPE_STATIONARY

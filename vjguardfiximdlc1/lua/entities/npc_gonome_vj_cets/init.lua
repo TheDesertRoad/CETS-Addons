@@ -143,6 +143,31 @@ function ENT:CustomOnInitialize ()
 	self.BlackAmount = 0
 end
 ---------------------------------------------------------------------------------------------------------------------------------------------
+function ENT:IsCeilingBlockingLeap()
+	local upDist = 256
+	local maxs = self:OBBMaxs()
+	local mins = self:OBBMins()
+
+	local startPos = self:GetPos() + Vector(0, 0, maxs.z - 2)
+
+	local tr = util.TraceHull({
+		start = startPos,
+		endpos = startPos + Vector(0, 0, upDist),
+		mins = Vector(mins.x, mins.y, 0),
+		maxs = Vector(maxs.x, maxs.y, 2),
+		filter = self,
+		mask = MASK_SOLID
+	})
+
+	return tr.Hit
+end
+---------------------------------------------------------------------------------------------------------------------------------------------
+function ENT:OnLeapAttack(status, enemy)
+	if status == "PreInit" and self:IsCeilingBlockingLeap() then
+		return true
+	end
+end
+---------------------------------------------------------------------------------------------------------------------------------------------
 function ENT:CustomOnThink()
 	if self:IsOnFire() then
 		self.AnimTbl_Walk = {"walk"}
@@ -163,6 +188,8 @@ function ENT:CustomOnThink()
 
 	local value = math.Round(Lerp(self.BlackAmount, 255, 90))
 	self:SetColor(Color(value, value, value, 255))
+
+self.IsAbleToLeapAttack = not self:IsCeilingBlockingLeap()
 end
 ---------------------------------------------------------------------------------------------------------------------------------------------
 function ENT:CustomOnAlert(ent)

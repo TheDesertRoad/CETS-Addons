@@ -1,4 +1,4 @@
-"Sky"
+"UnlitGeneric"
 {
 	// Original shader: BaseTexture
 	"$basetexture" "skybox/betasky_bloomtest01up"

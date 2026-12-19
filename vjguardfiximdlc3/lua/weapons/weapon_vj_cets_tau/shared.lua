@@ -1,10 +1,10 @@
 if not file.Exists("autorun/vj_base_autorun.lua", "LUA") then return end
----------------------------------------------------------------------------------------------------------------------------------------------
+--------------------------------------------------------------------------------|
 if SERVER then
 	util.AddNetworkString("CETS_TauPrimaryBeam")
 	util.AddNetworkString("CETS_TauExplosion")
 end
----------------------------------------------------------------------------------------------------------------------------------------------
+--------------------------------------------------------------------------------|
 SWEP.Base = "weapon_vj_base"
 SWEP.PrintName = "Tau Cannon"
 SWEP.Category = "Half-Life 2"
@@ -18,7 +18,7 @@ SWEP.FiresUnderwater = false
 
 SWEP.HoldType = "ar2"
 
-SWEP.ViewModelFOV = 54
+SWEP.ViewModelFOV = 60
 SWEP.ViewModel = "models/weapons/c_hl2_taucannon.mdl"
 SWEP.WorldModel = "models/weapons/w_hl2_taucannon.mdl"
 SWEP.ViewModelFlip = false
@@ -44,13 +44,33 @@ SWEP.GaussRecoilStart = 0
 SWEP.GaussRecoilDuration = 0
 SWEP.GaussRecoilForce = 0
 SWEP.GaussRecoilDirection = vector_origin
+
+SWEP.FanRollIdleSpeed = 2
+SWEP.FanRollAttackSpeed = 4
+SWEP.FanRollAttackDuration = 0.5
+SWEP.FanRollChargeSpeed = 18
+SWEP.FanRollFireSpeed = 18
+SWEP.FanRollFireDuration = 1
+
+SWEP.SpinDegenChargeSpeed = 32
+SWEP.SpinDegenFireSpeed = 6
+SWEP.SpinDegenFireDuration = 0.5
+SWEP.SpinDegenAttackSpeed = 2.5
+SWEP.SpinDegenAcceleration = 12
+SWEP.SpinDegenDeceleration = 3
+SWEP.SpinDegenReturnSpeed = 3
+
+SWEP.GaussPenetrationEnabled = true
+SWEP.GaussMaxPenetrations = 1
+SWEP.GaussPenetrationDamageMultiplier = 0.5
+SWEP.GaussPenetrationDistance = 48
 --------------------------------------------------------------------------------|
 SWEP.Primary.Sound = "Cets_Weapon_Tau.Fire"
 SWEP.Primary.ClipSize = -1
 SWEP.Primary.DefaultClip = 20
 SWEP.Primary.MaxAmmo = 8192
 SWEP.Primary.Automatic = true
-SWEP.Primary.Ammo = "UraniumEnergy_CETS"
+SWEP.Primary.Ammo = "GaussEnergy"
 SWEP.Primary.TracerType = "cets_taubeam_tracer"
 SWEP.Primary.Damage = 25
 SWEP.Primary.Spread = 0.025
@@ -147,6 +167,11 @@ function SWEP:CustomOnDeploy()
 		self:SendWeaponAnim(ACT_VM_DRAW)
 
 		if IsValid(owner:GetViewModel()) then
+			local vm = owner:GetViewModel()
+
+			vm:SetPoseParameter("fan_roll", 0)
+			vm:SetPoseParameter("spindlegen_roll", 0)
+
 			self.IdleTimer = CurTime() + owner:GetViewModel():SequenceDuration()
 		end
 	end
@@ -175,6 +200,11 @@ function SWEP:CustomOnHolster()
 		self.IdleTimer = CurTime()
 		self.Recoil = 0
 		self.RecoilTimer = CurTime()
+
+		local vm = owner:GetViewModel()
+
+		vm:SetPoseParameter("fan_roll", 0)
+		vm:SetPoseParameter("spindlegen_roll", 0)
 
 		self:SendWeaponAnim(ACT_VM_IDLE)
 	end
@@ -296,7 +326,7 @@ function SWEP:PrimaryAttack(UseAlt)
 					info:SetAttacker(owner)
 					info:SetInflictor(self)
 					info:SetDamage(self.Primary.Damage)
-					info:SetDamageType(bit.bor(DMG_ENERGYBEAM, DMG_SHOCK))
+					info:SetDamageType(bit.bor(DMG_ENERGYBEAM, DMG_SHOCK, DMG_ALWAYSGIB))
 					info:SetDamagePosition(hitPos)
 
 					ent:TakeDamageInfo(info)
@@ -324,7 +354,7 @@ function SWEP:PrimaryAttack(UseAlt)
 					blast:SetAttacker(owner)
 					blast:SetInflictor(self)
 					blast:SetDamage(self.Primary.Damage)
-					blast:SetDamageType(bit.bor(DMG_BLAST, DMG_AIRBOAT, DMG_ENERGYBEAM, DMG_SHOCK, DMG_GENERIC))
+					blast:SetDamageType(bit.bor(DMG_BLAST, DMG_AIRBOAT, DMG_ENERGYBEAM, DMG_SHOCK, DMG_GENERIC, DMG_ALWAYSGIB))
 					blast:SetDamagePosition(hitPos)
 
 					ent:TakeDamageInfo(blast)
@@ -391,7 +421,8 @@ function SWEP:PrimaryAttack(UseAlt)
 	bullet.Dir = owner:GetAimVector()
 	bullet.Ang = owner:GetAngles()
 	bullet.Spread = Vector(self.Primary.Spread, self.Primary.Spread,0)
-	bullet.Tracer = 0
+	bullet.Tracer = 1
+	bullet.TracerName = "cets_taubeam_tracer"
 	bullet.Force = self.Primary.Force
 	bullet.Damage = self.Primary.Damage
 	bullet.AmmoType = self.Primary.Ammo
@@ -418,10 +449,12 @@ function SWEP:PrimaryAttack(UseAlt)
 				damageInfo:SetAttacker(owner)
 				damageInfo:SetInflictor(self)
 				damageInfo:SetDamage(self.Primary.Damage)
-				damageInfo:SetDamageType(bit.bor(DMG_ENERGYBEAM, DMG_SHOCK))
+				damageInfo:SetDamageType(bit.bor(DMG_ENERGYBEAM, DMG_SHOCK, DMG_ALWAYSGIB))
 				damageInfo:SetDamagePosition(hitPos)
 
-				ent:TakeDamageInfo(damageInfo)
+				if SERVER then
+					ent:TakeDamageInfo(damageInfo)
+				end
 			end
 		end
 
@@ -446,7 +479,7 @@ function SWEP:PrimaryAttack(UseAlt)
 				blast:SetAttacker(owner)
 				blast:SetInflictor(self)
 				blast:SetDamage(self.Primary.Damage)
-				blast:SetDamageType(bit.bor(DMG_BLAST, DMG_AIRBOAT, DMG_ENERGYBEAM, DMG_SHOCK, DMG_GENERIC))
+				blast:SetDamageType(bit.bor(DMG_BLAST, DMG_AIRBOAT, DMG_ENERGYBEAM, DMG_SHOCK, DMG_GENERIC, DMG_ALWAYSGIB))
 				blast:SetDamagePosition(hitPos)
 
 				ent:TakeDamageInfo(blast)
@@ -646,8 +679,8 @@ end
 --------------------------------------------------------------------------------|
 function SWEP:GetGaussPush()
 	local progress = math.Clamp(self:GetGaussChargeProgress(), 0, 1)
-	local minPush = 256
-	local maxPush = 1536
+	local minPush = 128
+	local maxPush = 1024
 
 	return minPush + (maxPush - minPush) * progress
 end
@@ -677,24 +710,87 @@ function SWEP:CreatePrimaryBeam(pos, normal, startPos)
 end
 --------------------------------------------------------------------------------|
 function SWEP:FireGaussBeam()
-	if not SERVER then
-		return
-	end
+	if not SERVER then return end
+
+	self.FanRollBurstUntil = CurTime() + (self.FanRollFireDuration or 0.5)
 
 	local owner = self:GetOwner()
 
-	if not IsValid(owner) then
-		return
-	end
-
-	if not owner:Alive() then
-		return
-	end
+	if not IsValid(owner) or not owner:Alive() then return end
 
 	local damage = self:GetGaussDamage()
 	local push = self:GetGaussPush()
 	local shootPos = owner:GetShootPos()
 	local aimVector = owner:GetAimVector()
+
+	local function FindExitPoint(entryTrace, direction)
+		local entryPos = entryTrace.HitPos
+		local hitEntity = entryTrace.Entity
+
+		for distance = penetrationStep, maxPenetrationThickness, penetrationStep do
+			local testPos = entryPos + direction * distance
+
+			local testTrace = util.TraceLine({
+				start = testPos,
+				endpos = testPos + direction * 1,
+				mask = MASK_SHOT,
+				filter = owner
+			})
+
+			if not testTrace.StartSolid then
+				local exitTrace = util.TraceLine({
+					start = testPos + direction,
+					endpos = entryPos - direction,
+					mask = MASK_SHOT,
+					filter = owner
+				})
+
+				if exitTrace.Hit && not exitTrace.StartSolid then
+					if IsValid(hitEntity) && exitTrace.Entity ~= hitEntity then
+						return nil
+					end
+
+					return exitTrace.HitPos, exitTrace.HitNormal
+				end
+			end
+		end
+
+		return nil
+	end
+
+	local function DamagePenetratedTarget(hitPos, hitEntity, currentDamage)
+		if not IsValid(hitEntity) or hitEntity == owner then return end
+
+		if hitEntity:IsPlayer() or hitEntity:IsNPC() or hitEntity:IsNextBot() then
+			local damageInfo = DamageInfo()
+
+			damageInfo:SetAttacker(owner)
+			damageInfo:SetInflictor(self)
+			damageInfo:SetDamage(currentDamage)
+			damageInfo:SetDamageType(bit.bor(DMG_ENERGYBEAM, DMG_SHOCK, DMG_ALWAYSGIB))
+			damageInfo:SetDamagePosition(hitPos)
+
+			hitEntity:TakeDamageInfo(damageInfo)
+		end
+
+		local class = hitEntity:GetClass()
+
+		if class == "npc_turret_floor" then
+			hitEntity:Fire("SelfDestruct")
+		elseif class == "npc_rollermine" then
+			hitEntity:Fire("RespondToExplodeChirp")
+		elseif class == "npc_helicopter" or class == "npc_strider" then
+			local blast = DamageInfo()
+
+			blast:SetAttacker(owner)
+			blast:SetInflictor(self)
+			blast:SetDamage(currentDamage)
+			blast:SetDamageType(bit.bor(DMG_BLAST, DMG_AIRBOAT, DMG_ENERGYBEAM, DMG_SHOCK, DMG_ALWAYSGIB))
+			blast:SetDamagePosition(hitPos)
+
+			hitEntity:TakeDamageInfo(blast)
+		end
+	end
 
 	local bullet = {}
 
@@ -704,48 +800,37 @@ function SWEP:FireGaussBeam()
 	bullet.Spread = Vector(0, 0, 0)
 	bullet.Tracer = 1
 	bullet.TracerName = "cets_taubeam_tracer_b"
-	bullet.Damage = 0
+	bullet.Damage = self.Primary.Damage
 	bullet.Force = push
 	bullet.AmmoType = self.Primary.Ammo
-	bullet.Callback = function(attacker, tracer, tr, dmginfo)
-		local hitPos = tracer.HitPos
-		local hitNormal = tracer.HitNormal
 
-		self:SparksHuge(attacker, tracer, tr, dmginfo)
+	bullet.Callback = function(attacker, tr, dmginfo)
+		if not tr.Hit then return end
+
+		local hitPos = tr.HitPos
+		local hitNormal = tr.HitNormal
+
+		self:SparksHuge(attacker, tr, tr, dmginfo)
 		self:CreateGaussBeam(hitPos, hitNormal, shootPos)
 
 		util.Decal("redglowfade", hitPos, hitPos - hitNormal)
 
 		for _, ent in ipairs(ents.FindInSphere(hitPos, 12)) do
-			if not IsValid(ent) then
-				continue
-			end
-
-			if ent == owner then
-				continue
-			end
+			if not IsValid(ent) or ent == owner then continue end
 
 			if ent:IsPlayer() or ent:IsNPC() or ent:IsNextBot() then
-				local damageInfo = DamageInfo()
-
-				damageInfo:SetAttacker(owner)
-				damageInfo:SetInflictor(self)
-				damageInfo:SetDamage(damage)
-				damageInfo:SetDamageType(bit.bor(DMG_ENERGYBEAM, DMG_SHOCK))
-				damageInfo:SetDamagePosition(hitPos)
-
-				ent:TakeDamageInfo(damageInfo)
+				local info = DamageInfo()
+				info:SetAttacker(owner)
+				info:SetInflictor(self)
+				info:SetDamage(damage)
+				info:SetDamageType(bit.bor(DMG_ENERGYBEAM, DMG_SHOCK, DMG_ALWAYSGIB))
+				info:SetDamagePosition(hitPos)
+				ent:TakeDamageInfo(info)
 			end
 		end
 
 		for _, ent in ipairs(ents.FindInSphere(hitPos, 64)) do
-			if not IsValid(ent) then
-				continue
-			end
-
-			if ent == owner then
-				continue
-			end
+			if not IsValid(ent) or ent == owner then continue end
 
 			local class = ent:GetClass()
 
@@ -753,19 +838,279 @@ function SWEP:FireGaussBeam()
 				ent:Fire("SelfDestruct")
 			elseif class == "npc_rollermine" then
 				ent:Fire("RespondToExplodeChirp")
-			elseif class == "npc_helicopter" then
+			elseif class == "npc_helicopter" or class == "npc_strider" then
 				local blast = DamageInfo()
-
 				blast:SetAttacker(owner)
 				blast:SetInflictor(self)
 				blast:SetDamage(damage)
-				blast:SetDamageType(bit.bor(DMG_BLAST, DMG_AIRBOAT, DMG_ENERGYBEAM,DMG_SHOCK))
+				blast:SetDamageType(bit.bor(DMG_BLAST, DMG_AIRBOAT, DMG_ENERGYBEAM, DMG_SHOCK, DMG_ALWAYSGIB))
 				blast:SetDamagePosition(hitPos)
-
 				ent:TakeDamageInfo(blast)
 			end
 		end
-		return dmginfo
+
+		local maxPenetrations = 1
+		local maxThickness = 48
+		local stepSize = 4
+		local penetrationDamage = damage * 0.5
+		local maxDistance = 8192
+		local filter = {owner}
+
+		local impactDecals = {
+			[MAT_ANTLION]	  = "Impact.Antlion",
+			[MAT_BLOODYFLESH]  = "Impact.BloodyFlesh",
+			[MAT_CONCRETE]	 = "Impact.Concrete",
+			[MAT_DIRT]		 = "Impact.Sand",
+			[MAT_EGGSHELL]	 = "Impact.Antlion",
+			[MAT_FLESH]		= "Impact.Flesh",
+			[MAT_GRATE]		= "Impact.Metal",
+			[MAT_ALIENFLESH]   = "Impact.AlienFlesh",
+			[MAT_CLIP]		 = false,
+			[MAT_SNOW]		 = "Impact.Sand",
+			[MAT_PLASTIC]	  = "Impact.Concrete",
+			[MAT_METAL]		= "Impact.Metal",
+			[MAT_SAND]		 = "Impact.Sand",
+			[MAT_FOLIAGE]	  = "Impact.Wood",
+			[MAT_COMPUTER]	 = "Impact.Metal",
+			[MAT_SLOSH]		= false,
+			[MAT_TILE]		 = "Impact.Concrete",
+			[MAT_GRASS]		= "Impact.Sand",
+			[MAT_VENT]		 = "Impact.Metal",
+			[MAT_WOOD]		 = "Impact.Wood",
+			[MAT_DEFAULT]	  = "Impact.Concrete",
+			[MAT_GLASS]		= "Impact.Glass",
+			[MAT_WARPSHIELD]   = false,
+		}
+
+		local surfacePropDecals = {
+			["concrete"]			 = "Impact.Concrete",
+			["concrete_block"]	   = "Impact.Concrete",
+			["brick"]				= "Impact.Concrete",
+			["rock"]				 = "Impact.Concrete",
+			["baserock"]			 = "Impact.Concrete",
+			["boulder"]			  = "Impact.Concrete",
+			["gravel"]			   = "Impact.Concrete",
+			["plaster"]			  = "Impact.Concrete",
+			["tile"]				 = "Impact.Concrete",
+			["ceiling_tile"]		 = "Impact.Concrete",
+			["dirt"]				 = "Impact.Sand",
+			["mud"]				  = "Impact.Sand",
+			["grass"]				= "Impact.Sand",
+			["sand"]				 = "Impact.Sand",
+			["antlionsand"]		  = "Impact.Sand",
+			["quicksand"]			= "Impact.Sand",
+			["snow"]				 = "Impact.Sand",
+			["ice"]				  = "Impact.Glass",
+
+			["metal"]				= "Impact.Metal",
+			["metal_box"]			= "Impact.Metal",
+			["metal_bouncy"]		 = "Impact.Metal",
+			["slipperymetal"]		= "Impact.Metal",
+			["solidmetal"]		   = "Impact.Metal",
+			["metalgrate"]		   = "Impact.Metal",
+			["metalvent"]			= "Impact.Metal",
+			["metalpanel"]		   = "Impact.Metal",
+			["metal_barrel"]		 = "Impact.Metal",
+			["floating_metal_barrel"]= "Impact.Metal",
+			["metalvehicle"]		 = "Impact.Metal",
+			["metal_seafloorcar"]	= "Impact.Metal",
+			["combine_metal"]		= "Impact.Metal",
+			["canister"]			 = "Impact.Metal",
+			["chain"]				= "Impact.Metal",
+			["chainlink"]			= "Impact.Metal",
+			["crowbar"]			  = "Impact.Metal",
+			["grenade"]			  = "Impact.Metal",
+			["popcan"]			   = "Impact.Metal",
+			["paintcan"]			 = "Impact.Metal",
+			["roller"]			   = "Impact.Metal",
+			["weapon"]			   = "Impact.Metal",
+			["computer"]			 = "Impact.Metal",
+
+			["wood"]				 = "Impact.Wood",
+			["wood_lowdensity"]	  = "Impact.Wood",
+			["wood_box"]			 = "Impact.Wood",
+			["wood_crate"]		   = "Impact.Wood",
+			["wood_plank"]		   = "Impact.Wood",
+			["wood_solid"]		   = "Impact.Wood",
+			["wood_furniture"]	   = "Impact.Wood",
+			["wood_panel"]		   = "Impact.Wood",
+			["foliage"]			  = "Impact.Wood",
+
+			["glass"]				= "Impact.Glass",
+			["glassbottle"]		  = "Impact.Glass",
+			["combine_glass"]		= "Impact.Glass",
+			["pottery"]			  = "Impact.Glass",
+		
+			["plastic"]			  = "Impact.Concrete",
+			["plastic_box"]		  = "Impact.Concrete",
+			["plastic_barrel"]	   = "Impact.Concrete",
+			["plastic_barrel_buoyant"]= "Impact.Concrete",
+			["paper"]				= "Impact.Wood",
+			["papercup"]			 = "Impact.Wood",
+			["cardboard"]			= "Impact.Wood",
+			["item"]				 = "Impact.Concrete",
+			["floatingstandable"]	= "Impact.Concrete",
+
+		
+			["flesh"]				= "Impact.Flesh",
+			["bloodyflesh"]		  = "Impact.BloodyFlesh",
+			["armorflesh"]		   = "Impact.BloodyFlesh",
+			["alienflesh"]		   = "Impact.AlienFlesh",
+			["zombieflesh"]		  = "Impact.BloodyFlesh",
+			["antlion"]			  = "Impact.Antlion",
+			["watermelon"]		   = "Impact.BloodyFlesh",
+			["player"]			   = "Impact.Flesh",
+			["strider"]			  = "Impact.Metal",
+			["gunship"]			  = "Impact.Metal",
+
+	
+			["water"]				= false,
+			["slime"]				= false,
+			["slipperyslime"]		= false,
+			["wade"]				 = false,
+			["rubber"]			   = false,
+			["jeeptire"]			 = false,
+			["slidingrubbertire"]	  = false,
+			["slidingrubbertire_front"]= false,
+			["slidingrubbertire_rear"] = false,
+			["ladder"]			   = false,
+			["no_decal"]			 = false,
+			["player_control_clip"]  = false,
+			["default_silent"]	   = false,
+			["default"]			  = "Impact.Concrete",
+		}
+
+		local function ResolveImpactDecal(matType, surfaceProps)
+			if surfaceProps && surfaceProps > 0 then
+				local propName = util.GetSurfacePropName(surfaceProps)
+
+				if propName && surfacePropDecals[propName] ~= nil then
+					return surfacePropDecals[propName]
+				end
+			end
+
+			local matDecal = impactDecals[matType]
+
+			if matDecal == nil then
+				return "Impact.Concrete"
+			end
+
+			return matDecal
+		end
+
+		local function PlaceResolvedDecal(decalName, startPos, endPos, entity)
+			if not decalName or decalName == "" then return end
+
+			if IsValid(entity) then
+				util.Decal(decalName, startPos, endPos, entity)
+			else
+				util.Decal(decalName, startPos, endPos)
+			end
+		end
+
+		local function FindExit(entryTrace)
+			local entryPos = entryTrace.HitPos
+
+			for distance = stepSize, maxThickness, stepSize do
+				local testPos = entryPos + aimVector * distance
+
+				local testTrace = util.TraceLine({
+					start = testPos,
+					endpos = testPos + aimVector,
+					mask = MASK_SHOT,
+					filter = filter
+				})
+
+				if not testTrace.StartSolid then
+					local reverseTrace = util.TraceLine({
+						start = testPos + aimVector,
+						endpos = entryPos - aimVector,
+						mask = MASK_SHOT,
+						filter = filter
+					})
+
+					if reverseTrace.Hit && not reverseTrace.StartSolid then
+						return reverseTrace.HitPos, reverseTrace.HitNormal, reverseTrace.MatType, reverseTrace.SurfaceProps
+					end
+				end
+			end
+
+			return nil
+		end
+
+		local currentTrace = tr
+
+		for i = 1, maxPenetrations do
+			if not currentTrace.Hit or currentTrace.HitSky then break end
+	
+			local exitPos, exitNormal, exitMatType, exitSurfaceProps = FindExit(currentTrace)
+			if not exitPos then break end
+
+			if exitNormal:Dot(aimVector) < 0 then
+				exitNormal = -exitNormal
+			end
+
+			local decalStart = exitPos + exitNormal * 8
+			local decalEnd = exitPos - exitNormal * 8
+
+			util.Decal("redglowfade", decalStart, decalEnd)
+
+			local exitDecal = ResolveImpactDecal(exitMatType, exitSurfaceProps)
+			PlaceResolvedDecal(exitDecal, decalStart, decalEnd, currentTrace.Entity)
+
+			local hitEntity = currentTrace.Entity
+
+			if IsValid(hitEntity) && not hitEntity:IsWorld() then
+				filter[#filter + 1] = hitEntity
+			end
+
+			local nextTrace = util.TraceLine({
+				start = exitPos + aimVector * 2,
+				endpos = shootPos + aimVector * maxDistance,
+				mask = MASK_SHOT,
+				filter = filter
+			})
+
+			if not nextTrace.Hit or nextTrace.HitSky then break end
+
+			self:CreateGaussBeam(nextTrace.HitPos, nextTrace.HitNormal, shootPos)
+			self:SparksHuge(owner, nextTrace, nextTrace, nil)
+
+			local nextDecalStart = nextTrace.HitPos + nextTrace.HitNormal * 4
+			local nextDecalEnd = nextTrace.HitPos - nextTrace.HitNormal * 4
+
+			util.Decal("redglowfade", nextDecalStart, nextDecalEnd)
+
+			local impactDecal = ResolveImpactDecal(nextTrace.MatType, nextTrace.SurfaceProps)
+			PlaceResolvedDecal(impactDecal, nextDecalStart, nextDecalEnd, nextTrace.Entity)
+
+			local target = nextTrace.Entity
+
+			if IsValid(target) && target ~= owner && not target:IsWorld() then
+				local info = DamageInfo()
+
+				info:SetAttacker(owner)
+				info:SetInflictor(self)
+				info:SetDamage(penetrationDamage)
+				info:SetDamageType(bit.bor(DMG_ENERGYBEAM, DMG_SHOCK, DMG_ALWAYSGIB))
+				info:SetDamagePosition(nextTrace.HitPos)
+				info:SetDamageForce(aimVector * push)
+
+				target:TakeDamageInfo(info)
+
+				local class = target:GetClass()
+
+				if class == "npc_turret_floor" then
+					target:Fire("SelfDestruct")
+				elseif class == "npc_rollermine" then
+					target:Fire("RespondToExplodeChirp")
+				end
+			end
+
+			currentTrace = nextTrace
+		end
+
+		return {damage = dmginfo}
 	end
 
 	owner:FireBullets(bullet)
@@ -823,7 +1168,204 @@ function SWEP:ExplodeGauss()
 	net.Broadcast()
 end
 --------------------------------------------------------------------------------|
+function SWEP:UpdateFanRoll()
+	if not CLIENT then return end
+
+	local charging = self:GetGaussCharging()
+
+	if self.FanRollWasCharging && not charging then
+		self.FanRollBurstUntil = CurTime() + (self.FanRollFireDuration or 0.5)
+	end
+
+	self.FanRollWasCharging = charging
+
+	local owner = self:GetOwner()
+	if not IsValid(owner) or not owner:IsPlayer() then return end
+	if owner:GetActiveWeapon() ~= self then return end
+
+	local vm = owner:GetViewModel()
+	if not IsValid(vm) then return end
+
+	local poseID = vm:LookupPoseParameter("fan_roll")
+	if poseID < 0 then return end
+
+	local minValue, maxValue = vm:GetPoseParameterRange(poseID)
+	local range = maxValue - minValue
+
+	if range <= 0 then return end
+
+	self.FanRoll = self.FanRoll or minValue
+
+
+	if owner:KeyDown(IN_ATTACK) && self:Ammo1() > 0 && owner:WaterLevel() < 3 then
+		self.FanRollAttackUntil = CurTime() + 0.15
+	end
+
+	local speed = self.FanRollIdleSpeed or 0.5
+
+	if self:GetGaussCharging() then
+		local progress = self:GetGaussChargeProgress()
+
+		speed = Lerp(progress * progress, self.FanRollIdleSpeed or 0.5, self.FanRollChargeSpeed or 5)
+	end
+
+	if (self.FanRollBurstUntil or 0) > CurTime() then
+		local progress = math.Clamp((self.FanRollBurstUntil - CurTime()) / (self.FanRollFireDuration or 0.5), 0, 1)
+
+		speed = Lerp(progress, speed, self.FanRollFireSpeed or 18)
+	end
+
+	if (self.FanRollAttackUntil or 0) > CurTime() then
+		speed = self.FanRollAttackSpeed or 2.5
+	end
+
+	if self:Ammo1() > 0 && owner:WaterLevel() < 3 then
+		self.FanRoll = self.FanRoll + range * speed * FrameTime()
+		self.FanRoll = minValue + ((self.FanRoll - minValue) % range)
+	end
+
+	vm:SetPoseParameter("fan_roll", self.FanRoll)
+	vm:InvalidateBoneCache()
+end
+--------------------------------------------------------------------------------|
+function SWEP:UpdateSpinDegenRoll()
+	if not CLIENT then return end
+
+	local owner = self:GetOwner()
+	if not IsValid(owner) or not owner:IsPlayer() then return end
+	if owner:GetActiveWeapon() ~= self then return end
+
+	local vm = owner:GetViewModel()
+	if not IsValid(vm) then return end
+
+	local poseID = vm:LookupPoseParameter("spindlegen_roll")
+	if poseID < 0 then return end
+
+	local minValue, maxValue = vm:GetPoseParameterRange(poseID)
+	local range = maxValue - minValue
+
+	if range <= 0 then return end
+
+	local curTime = CurTime()
+	local frameTime = FrameTime()
+
+	local charging = self:GetGaussCharging()
+
+	if self.SpinDegenWasCharging && not charging then
+		self.SpinDegenBurstUntil = curTime + (self.SpinDegenFireDuration or 0.5)
+	end
+
+	self.SpinDegenWasCharging = charging
+
+	if owner:KeyDown(IN_ATTACK) && self:Ammo1() > 0 && owner:WaterLevel() < 3 then
+		self.SpinDegenAttackUntil = curTime + 0.15
+	end
+
+	local attacking = (self.SpinDegenAttackUntil or 0) > curTime
+	local firing = (self.SpinDegenBurstUntil or 0) > curTime
+
+	local active = charging or firing or attacking
+
+	local targetSpeed = 0
+
+	if charging then
+		local progress = self:GetGaussChargeProgress()
+
+		targetSpeed = Lerp(progress * progress, 0, self.SpinDegenChargeSpeed or 5)
+	end
+
+	if firing then
+		local duration = math.max(self.SpinDegenFireDuration or 0.5, 0.001)
+
+		local progress = math.Clamp(((self.SpinDegenBurstUntil or curTime) - curTime) / duration, 0, 1)
+
+		targetSpeed = Lerp(progress, targetSpeed, self.SpinDegenFireSpeed or 18)
+	end
+
+	if attacking then
+		targetSpeed = self.SpinDegenAttackSpeed or 2.5
+	end
+
+	self.SpinDegenCurrentSpeed = self.SpinDegenCurrentSpeed or 0
+	self.SpinDegenRoll = self.SpinDegenRoll or 0
+
+	local acceleration = self.SpinDegenAcceleration or 12
+	local deceleration = self.SpinDegenDeceleration or 1.5
+
+	local current = minValue + ((self.SpinDegenRoll - minValue) % range)
+
+	if active then
+		self.SpinDegenReturning = false
+		self.SpinDegenReturnRemaining = nil
+
+		local rate = targetSpeed > self.SpinDegenCurrentSpeed && acceleration or deceleration
+
+		self.SpinDegenCurrentSpeed = math.Approach(self.SpinDegenCurrentSpeed, targetSpeed, rate * frameTime)
+
+		local movement = range * self.SpinDegenCurrentSpeed * frameTime
+
+		self.SpinDegenRoll = current + movement
+		self.SpinDegenRoll = minValue + ((self.SpinDegenRoll - minValue) % range)
+	else
+		if not self.SpinDegenReturning then
+			local target = math.Clamp(0, minValue, maxValue)
+			local distance = (target - current) % range
+			local stoppingDistance = range * self.SpinDegenCurrentSpeed * self.SpinDegenCurrentSpeed / (2 * math.max(deceleration, 0.001))
+
+			if distance > 0.0001 && distance < stoppingDistance then
+				distance = distance + range
+			end
+
+			self.SpinDegenReturnRemaining = distance
+			self.SpinDegenReturning = true
+		end
+
+		local remaining = self.SpinDegenReturnRemaining or 0
+		local returnAcceleration = math.max(deceleration, 0.001)
+
+		if remaining <= 0.0001 then
+			self.SpinDegenRoll = math.Clamp(0, minValue, maxValue)
+			self.SpinDegenCurrentSpeed = 0
+			self.SpinDegenReturnRemaining = 0
+		else
+			local stoppingSpeed = math.sqrt(2 * returnAcceleration * remaining / range)
+			local desiredSpeed = math.min(self.SpinDegenCurrentSpeed, stoppingSpeed)
+
+			if self.SpinDegenCurrentSpeed <= 0 then
+				desiredSpeed = math.min(self.SpinDegenReturnSpeed or 3, stoppingSpeed)
+			end
+
+			local oldSpeed = self.SpinDegenCurrentSpeed
+
+			self.SpinDegenCurrentSpeed = math.Approach(oldSpeed, desiredSpeed, returnAcceleration * frameTime)
+
+			local averageSpeed = (oldSpeed + self.SpinDegenCurrentSpeed) * 0.5
+
+			local movement = range * averageSpeed * frameTime
+			movement = math.min(movement, remaining)
+
+			self.SpinDegenRoll = current + movement
+			self.SpinDegenRoll = minValue + ((self.SpinDegenRoll - minValue) % range)
+			self.SpinDegenReturnRemaining = remaining - movement
+
+			if self.SpinDegenReturnRemaining <= 0.0001 then
+				self.SpinDegenRoll = math.Clamp(0, minValue, maxValue)
+				self.SpinDegenCurrentSpeed = 0
+				self.SpinDegenReturnRemaining = 0
+			end
+		end
+	end
+
+	vm:SetPoseParameter("spindlegen_roll", self.SpinDegenRoll)
+	vm:InvalidateBoneCache()
+end
+--------------------------------------------------------------------------------|
 function SWEP:CustomOnThink()
+	if CLIENT then
+		self:UpdateFanRoll()
+		self:UpdateSpinDegenRoll()
+	end
+
 	local owner = self:GetOwner()
 
 	if not IsValid(owner) then
@@ -973,28 +1515,26 @@ if CLIENT then
 		ParticleEffect("grenade_explosion_01", pos, Angle(0, 0, 0), nil)
 	end)
 
-	function SWEP:CreateWeaponSelectionFonts(height)
-		local scale = (height*0.8)/64 --ScrH()/480
-		
-		surface.CreateFont("CETS_TAUfont_Glow", {
-			font = "CETS",
-			size = math.min(36*scale, 150), --165
-			weight = 500,
-			antialias = true,
-			additive = true,
-			blursize = 5*scale,
-			scanlines = 2*scale
-		})
+	local scale = (ScrH() * 0.8) / 480
+	local fontSize = math.Clamp(44 * scale, 4, 150)
 
-		surface.CreateFont("CETS_TAUfont", {
-			font = "CETS",
-			size = math.min(36*scale, 150), --150
-			weight = 500,
-			antialias = true,
-			additive = true
-		})
-		
-	end
+	surface.CreateFont("CETS_GAUSSGUNfont_Glow", {
+		font = "CETS",
+		size = fontSize,
+		weight = 500,
+		antialias = true,
+		additive = true,
+		blursize = 5 * scale,
+		scanlines = 2 * scale
+	})
+
+	surface.CreateFont("CETS_GAUSSGUNfont", {
+		font = "CETS",
+		size = fontSize,
+		weight = 500,
+		antialias = true,
+		additive = true
+	})
 
 	local function GetHUDColor()
 		local path = "resource/ClientScheme.res"
@@ -1004,6 +1544,7 @@ if CLIENT then
 		end
 
 		local contents = file.Read(path, "GAME")
+
 		if not contents then
 			return Color(255, 220, 0, 220)
 		end
@@ -1017,27 +1558,20 @@ if CLIENT then
 		return Color(tonumber(r), tonumber(g), tonumber(b), tonumber(a))
 	end
 
-	local prevScrH = nil
+	local hudColor = GetHUDColor()
+	local glowColor = Color(hudColor.r, hudColor.g, hudColor.b, 255)
+	local normalColor = Color(hudColor.r, hudColor.g, hudColor.b, hudColor.a)
 
-	SWEP.DrawWeaponSelection = function(self, x, y, w, h, alpha)
+	function SWEP:DrawWeaponSelection(x, y, w, h, alpha)
 		self.PrintName = "TAU CANNON"
-		if h != prevScrH then
-			self:CreateWeaponSelectionFonts(h)
-			prevScrH = h
-		end
-			local hudColor = GetHUDColor()
-		
-			r = hudColor.r
-			g = hudColor.g
-			b = hudColor.b
-
-		local glowAlpha = 255
 
 		local icon = "o"
 		local cx = x + w / 2
 		local cy = y + h / 2
 
-		draw.SimpleText(icon, "CETS_TAUfont_Glow", cx, cy, Color(r, g, b, glowAlpha), TEXT_ALIGN_CENTER, TEXT_ALIGN_CENTER)
-		draw.SimpleText(icon, "CETS_TAUfont", cx, cy, Color(r, g, b, alpha), TEXT_ALIGN_CENTER, TEXT_ALIGN_CENTER)
+		normalColor.a = alpha or 255
+
+		draw.SimpleText(icon, "CETS_GAUSSGUNfont_Glow", cx, cy, glowColor, TEXT_ALIGN_CENTER, TEXT_ALIGN_CENTER)
+		draw.SimpleText(icon, "CETS_GAUSSGUNfont", cx, cy, normalColor, TEXT_ALIGN_CENTER, TEXT_ALIGN_CENTER)
 	end
 end

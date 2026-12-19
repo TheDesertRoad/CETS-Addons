@@ -13,26 +13,20 @@ ENT.Author 			= "DrVrej"
 ENT.Spawnable		= false
 ENT.AdminOnly		= false
 ENT.Active		= false
+
+ENT.SetModel		= "models/misc/cube025x075x025.mdl"
 ---------------------------------------------------------------------------------------------------------------------------------------------
 if SERVER then
 function ENT:Initialize()
-	self:SetModel("models/misc/cube025x075x025.mdl")
-	self:PhysicsInit( SOLID_VPHYSICS )
-	self:SetMoveType( MOVETYPE_VPHYSICS )
 	self:SetSolid( SOLID_VPHYSICS )
-	self:SetCollisionGroup( COLLISION_GROUP_WEAPON )
+	self:SetCollisionGroup(COLLISION_GROUP_DEBRIS)
 	self:SetNoDraw( true )
 	self:DrawShadow( false )
-	self.PhysgunDisabled = false
+	self.PhysgunDisabled = true
 		
 	local phys = self:GetPhysicsObject()	
 		if (phys:IsValid()) then
 			phys:Wake()
 		end	
-	end
-end
----------------------------------------------------------------------------------------------------------------------------------------------
-if CLIENT then
-	function ENT:Draw()
 	end
 end

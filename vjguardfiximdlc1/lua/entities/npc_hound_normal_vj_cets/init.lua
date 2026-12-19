@@ -20,8 +20,8 @@ ENT.DeathCorpseApplyForce = true
 ENT.Immune_Sonic = true
 ENT.HasMeleeAttack = true
 ENT.AnimTbl_MeleeAttack = ACT_RANGE_ATTACK1
-ENT.MeleeAttackDistance = 130
-ENT.MeleeAttackDamageDistance = 400
+ENT.MeleeAttackDistance = 100
+ENT.MeleeAttackDamageDistance = 120
 ENT.MeleeAttackDamageAngleRadius = 180
 ENT.TimeUntilMeleeAttackDamage = 2.35
 ENT.MeleeAttackDamageType = DMG_SONIC
@@ -240,31 +240,31 @@ function ENT:OnMeleeAttackExecute(status, ent, isProp)
 			effects.BeamRingPoint(self:GetPos() +Vector(0, 0, 5), 0.6, 2, 700, 16, 0, Color(188, 220, 255))
 			effects.BeamRingPoint(self:GetPos() +Vector(0, 0, 5), 0.6, 2, 300, 32, 0, Color(188, 220, 255))
 
-			VJ.ApplyRadiusDamage(self, self, self:GetPos(), 400, 15, self.MeleeAttackDamageType, true, true, {DisableVisibilityCheck=true, Force=30})
+			VJ.ApplyRadiusDamage(self, self, self:GetPos(), 200, 15, self.MeleeAttackDamageType, true, true, {DisableVisibilityCheck=true, Force=30})
 
 		elseif alliesNum == 0 && GetConVar("npc_cets_hounds_xenfriends"):GetInt() == 0 then
 			effects.BeamRingPoint(self:GetPos() +Vector(0, 0, 5), 0.6, 2, 700, 16, 0, Color(188, 220, 255))
 			effects.BeamRingPoint(self:GetPos() +Vector(0, 0, 5), 0.6, 2, 300, 32, 0, Color(188, 220, 255))
 
-			VJ.ApplyRadiusDamage(self, self, self:GetPos(), 400, 15, self.MeleeAttackDamageType, true, true, {DisableVisibilityCheck=true, Force=30})
+			VJ.ApplyRadiusDamage(self, self, self:GetPos(), 200, 15, self.MeleeAttackDamageType, true, true, {DisableVisibilityCheck=true, Force=30})
 
 		elseif alliesNum == 1 && GetConVar("npc_cets_hounds_xenfriends"):GetInt() == 0 then
 			effects.BeamRingPoint(self:GetPos() +Vector(0, 0, 5), 0.6, 2, 700, 16, 0, Color(101, 133, 221))
 			effects.BeamRingPoint(self:GetPos() +Vector(0, 0, 5), 0.6, 2, 300, 32, 0, Color(101, 133, 221))
 
-			VJ.ApplyRadiusDamage(self, self, self:GetPos(), 400, 30, self.MeleeAttackDamageType, true, true, {DisableVisibilityCheck=true, Force=60})
+			VJ.ApplyRadiusDamage(self, self, self:GetPos(), 250, 30, self.MeleeAttackDamageType, true, true, {DisableVisibilityCheck=true, Force=60})
 
 		elseif alliesNum == 2 && GetConVar("npc_cets_hounds_xenfriends"):GetInt() == 0 then
 			effects.BeamRingPoint(self:GetPos() +Vector(0, 0, 5), 0.6, 2, 700, 16, 0, Color(67, 85, 255))
 			effects.BeamRingPoint(self:GetPos() +Vector(0, 0, 5), 0.6, 2, 300, 32, 0, Color(67, 85, 255))
 
-			VJ.ApplyRadiusDamage(self, self, self:GetPos(), 400, 45, self.MeleeAttackDamageType, true, true, {DisableVisibilityCheck=true, Force=90})
+			VJ.ApplyRadiusDamage(self, self, self:GetPos(), 300, 45, self.MeleeAttackDamageType, true, true, {DisableVisibilityCheck=true, Force=90})
 
 		elseif alliesNum == 3 && GetConVar("npc_cets_hounds_xenfriends"):GetInt() == 0 then
 			effects.BeamRingPoint(self:GetPos() +Vector(0, 0, 5), 0.6, 2, 700, 16, 0, Color(62, 33, 211))
 			effects.BeamRingPoint(self:GetPos() +Vector(0, 0, 5), 0.6, 2, 300, 32, 0, Color(62, 33, 211))
 
-			VJ.ApplyRadiusDamage(self, self, self:GetPos(), 400, 60, self.MeleeAttackDamageType, true, true, {DisableVisibilityCheck=true, Force=120})
+			VJ.ApplyRadiusDamage(self, self, self:GetPos(), 350, 60, self.MeleeAttackDamageType, true, true, {DisableVisibilityCheck=true, Force=120})
 
 		elseif alliesNum > 3 && GetConVar("npc_cets_hounds_xenfriends"):GetInt() == 0 then
 			effects.BeamRingPoint(self:GetPos() +Vector(0, 0, 5), 0.6, 2, 700, 16, 0, Color(31, 15, 255))

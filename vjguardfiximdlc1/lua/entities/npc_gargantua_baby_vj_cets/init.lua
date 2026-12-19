@@ -59,7 +59,7 @@ ENT.GibOnDeathFilter = false
 
 ENT.HasDeathAnimation = true
 ENT.AnimTbl_Death = {"die"}
-ENT.DeathAnimationTime = 4.4
+ENT.DeathAnimationTime = 5
 
 ENT.Garg_Type = 0
 ENT.Garg_CanFlame = false
@@ -129,6 +129,8 @@ ENT.SoundTbl_Flinch = {
 }
 
 ENT.SoundTbl_MeleeAttackExtra = "npc/gargantua/gar_shove2.wav"
+
+ENT.GargSquadrant_FollowOffsetPos = 0
 ---------------------------------------------------------------------------------------------------------------------------------------------
 function ENT:PreInit()
 	self:SetLocalVelocity(self:GetMoveVelocity() * 6)
@@ -170,6 +172,17 @@ function ENT:Init()
 
 	self:SetCollisionBounds(Vector(35, 35, 320),  Vector(-35, -35, 0))
 	self:SetLocalVelocity(self:GetMoveVelocity() * 2)
+
+	self.GargSquadrant_FollowOffsetPos = Vector(math.random(-50, 50), math.random(-120, 120), math.random(-150, 150))
+
+	if not IsValid(VJ.GargSquadC_Leader) then
+		for _, ent in ipairs(ents.GetAll()) do
+			if ent:IsNPC() and string.lower(ent:GetClass()) == "npc_gargantua_vj_cets" then
+					VJ.GargSquadC_Leader = ent
+				break
+			end
+		end
+	end
 end
 ---------------------------------------------------------------------------------------------------------------------------------------------
 function ENT:TranslateActivity(act)
@@ -178,6 +191,12 @@ function ENT:TranslateActivity(act)
 	end
 	return self.BaseClass.TranslateActivity(self, act)
 end
+---------------------------------------------------------------------------------------------------------------------------------------------
+local schedule_yield_leader = vj_ai_schedule.New("SCHEDULE_YIELD_LEADER")
+schedule_yield_leader:EngTask("TASK_MOVE_AWAY_PATH", 120)
+schedule_yield_leader:EngTask("TASK_WALK_PATH", 0)
+schedule_yield_leader:EngTask("TASK_WAIT_FOR_MOVEMENT", 0)
+schedule_yield_leader.TurnData = {Type = VJ.FACE_ENTITY_VISIBLE, Target = nil}
 ---------------------------------------------------------------------------------------------------------------------------------------------
 function ENT:OnThinkActive()
 	if self:IsMoving() then
@@ -219,7 +238,7 @@ function ENT:OnThinkActive()
 			self:PlayAnim("shootflames2", "LetAttacks", false)
 		end
 		
-		local range = 140
+		local range = 250
 		VJ.ApplyRadiusDamage(self, self, self:GetPos() + self:OBBCenter() + self:GetForward()*15, range, GetConVar("sk_gargantua_dmg_fire"):GetInt() - 4, DMG_BURN, true, true, {UseConeDegree = 20}, function(ent) if !ent:IsOnFire() && (ent:IsPlayer() or ent:IsNPC()) then ent:Ignite(1) end end)
 		
 		self.Garg_FlameSd = VJ.CreateSound(self, "npc/gargantua/gar_flamerun1.wav", 80, 120)
@@ -236,6 +255,53 @@ function ENT:OnThinkActive()
 		sound.EmitHint(SOUND_DANGER, (hitPos2 + startPos2) / 2, 300, 1, self)
 		util.Decal("VJ_CETS_Garg_Burnt1", hitPos1 + tr1.HitNormal, hitPos1 - tr1.HitNormal)
 		util.Decal("VJ_CETS_Garg_Burnt1", hitPos2 + tr2.HitNormal, hitPos2 - tr2.HitNormal)
+	end
+
+	local leader = VJ.GargSquadC_Leader
+
+	if IsValid(leader) then
+		if leader ~= self then
+			self.DisableWandering = true
+			if IsValid(self:GetEnemy()) or self:IsBusy() then return end
+
+			local targetPos = leader:GetPos() + self.GargSquadrant_FollowOffsetPos
+			local leaderSpeed = leader:GetVelocity():Length()
+
+			local pos = leader:GetPos() + self.GargSquadrant_FollowOffsetPos
+			local dist = self:GetPos():Distance(leader:GetPos())
+
+			if dist < 75 and not self:IsBusy() then
+				schedule_yield_leader.TurnData.Target = leader
+				self:StartSchedule(schedule_yield_leader)
+				return
+			end
+
+			self.DisableWandering = true
+
+			if leaderSpeed < 5 and dist < 100 then
+				self:StopMoving()
+				return
+			end
+
+			if not self.NextLeaderMove or CurTime() > self.NextLeaderMove then
+				self.NextLeaderMove = CurTime() + 0.5
+				self:SetLastPosition(leader:GetPos() + self.GargSquadrant_FollowOffsetPos)
+
+				if leader.Alerted then
+					self:VJ_TASK_GOTO_LASTPOS("TASK_RUN_PATH")
+				else
+					self:VJ_TASK_GOTO_LASTPOS("TASK_WALK_PATH")
+				end
+			end
+		end
+	else
+		self.DisableWandering = false
+		for _, ent in ipairs(ents.GetAll()) do
+			if ent:IsNPC() and string.lower(ent:GetClass()) == "npc_gargantua_vj_cets" then
+					VJ.GargSquadC_Leader = ent
+				break
+			end
+		end
 	end
 end
 ---------------------------------------------------------------------------------------------------------------------------------------------
@@ -288,20 +354,125 @@ function ENT:HandleGibOnDeath(dmginfo, hitgroup)
 	VJ.EmitSound(self, "weapons/explode" .. math.random(3, 5) .. ".wav", 150, 130)
 	VJ.EmitSound(self, "npc/gargantua/gar_die" .. math.random(1, 2) .. ".wav", 150, 150)
     	ParticleEffect("striderbuster_explode_goop", self:GetPos(), self:GetAngles() )
-	for i = 0.8, 6.5 do
+	for i = 0.1, 3.5, 0.5 do
 		timer.Simple(i, function()
 			if IsValid(self) then
 					local effectdata = EffectData()
 					effectdata:SetScale( 500 )
-					effectdata:SetOrigin(self:GetPos())
+					effectdata:SetOrigin(self:GetPos() + self:GetUp() * 48)
+					effectdata:SetAttachment(1)
 					util.Effect("Explosion", effectdata)
-					util.ScreenShake(self:GetPos(),22,500,1,500)
+					util.ScreenShake(self:GetPos(), 44, 1000, 1, 256)
+
+					util.BlastDamage(self,self,self:GetPos() + self:GetUp() * 48, 128, 40, DMG_BLAST, true,true)
+
 					VJ.EmitSound(self, "weapons/explode" .. math.random(3, 5) .. ".wav", 100, 100)
 			end
 		end)
 	end
 
+	timer.Simple(4, function()
+		if IsValid(self) then
+			local effectdata = EffectData()
+			effectdata:SetScale( 500 )
+			effectdata:SetOrigin(self:GetPos())
+			effectdata:SetAttachment(0)
+			util.Effect("ThumperDust", effectdata)
+			util.ScreenShake(self:GetPos(), 44, 1000, 0.4, 512)
+
+			VJ.EmitSound(self, "physics/concrete/boulder_impact_hard" .. math.random(1, 4) .. ".wav", 80, math.random(120, 125))
+		end
+	end)
+
     	return true, {AllowAnim = true, AllowSound = false}
+end
+---------------------------------------------------------------------------------------------------------------------------------------------
+function ENT:Garg_LaunchGib(className, modelPath, localPos, minSpeed, maxSpeed, decalName)
+	if !IsValid(self) then return end
+
+	local floorDecal = "YellowBlood"
+
+	local gib = self:CreateGibEntity(className, modelPath, {
+		Pos = self:LocalToWorld(localPos),
+		BloodType = "Yellow",
+		CollisionDecal = floorDecal
+	})
+
+	if IsValid(gib) then
+		local dir = Vector(math.Rand(-1, 1), math.Rand(-1, 1), math.Rand(0.35, 1.15)):GetNormalized()
+		local speed = math.Rand(minSpeed or 450, maxSpeed or 950)
+		local vel = dir * speed
+
+		gib:SetVelocity(vel)
+
+		local phys = gib:GetPhysicsObject()
+		if IsValid(phys) then
+			phys:Wake()
+			phys:SetVelocity(vel)
+			phys:AddAngleVelocity(Vector(math.Rand(-400, 400), math.Rand(-400, 400), math.Rand(-400, 400)))
+		end
+
+		if gib:GetClass() == "prop_ragdoll" then
+			for i = 0, gib:GetPhysicsObjectCount() - 1 do
+				local bonePhys = gib:GetPhysicsObjectNum(i)
+				if IsValid(bonePhys) then
+					bonePhys:Wake()
+					bonePhys:SetVelocity(vel)
+					bonePhys:AddAngleVelocity(Vector(math.Rand(-350, 350), math.Rand(-350, 350), math.Rand(-350, 350)))
+				end
+			end
+		end
+
+		local timerName = "GargGibDecal_" .. gib:EntIndex() .. "_" .. math.random(1000, 9999)
+		local decalsLeft = 32
+		local wasAirborne = true
+
+		timer.Create(timerName, 0.05, 80, function()
+			if !IsValid(gib) or decalsLeft <= 0 then
+				timer.Remove(timerName)
+				return
+			end
+
+			local pos = gib:WorldSpaceCenter()
+			local tr = util.TraceLine({
+				start = pos,
+				endpos = pos - Vector(0, 0, 22),
+				filter = gib,
+				mask = MASK_SOLID_BRUSHONLY
+			})
+
+			if tr.Hit and tr.HitNormal.z > 0.5 then
+				if wasAirborne then
+					util.Decal(floorDecal, tr.HitPos + tr.HitNormal * 4, tr.HitPos - tr.HitNormal * 4)
+					decalsLeft = decalsLeft - 1
+					wasAirborne = false
+				end
+			else
+				wasAirborne = true
+			end
+		end)
+
+		ParticleEffectAttach("gib_trails_alien_1", PATTACH_ABSORIGIN_FOLLOW, gib, 0)
+	end
+end
+---------------------------------------------------------------------------------------------------------------------------------------------
+function ENT:Garg_SpawnFlyingGibs()
+	if !IsValid(self) then return end
+
+	self:Garg_LaunchGib("prop_physics", "models/gibs/antlion_gib_small_1.mdl", Vector(0, 1, 40), 256, 512)
+	self:Garg_LaunchGib("prop_physics", "models/props_c17/canisterchunk01h.mdl", Vector(0, 1, 40), 256, 512)
+	self:Garg_LaunchGib("prop_physics", "models/props_c17/oildrumchunk01d.mdl", Vector(0, 1, 40), 256, 512)
+	self:Garg_LaunchGib("prop_ragdoll", "models/props_cets_aliens/gargantua_brain.mdl", Vector(0, 1, 150), 256, 512)
+	self:Garg_LaunchGib("prop_ragdoll", "models/props_cets_aliens/gargantua_brain.mdl", Vector(0, 1, 150), 256, 512)
+	self:Garg_LaunchGib("prop_physics", "models/gibs/manhack_gib01.mdl", Vector(0, 1, 40), 256, 1000)
+	self:Garg_LaunchGib("prop_physics", "models/props_c17/oildrumchunk01b.mdl", Vector(0, 1, 35), 256, 512)
+	self:Garg_LaunchGib("prop_physics", "models/props_c17/oildrumchunk01c.mdl", Vector(0, 1, 35), 256, 512)
+	self:Garg_LaunchGib("prop_physics", "models/props_c17/oildrumchunk01d.mdl", Vector(0, 1, 35), 256, 512)
+	self:Garg_LaunchGib("prop_physics", "models/props_c17/oildrumchunk01e.mdl", Vector(0, 1, 35), 256, 512)
+	self:Garg_LaunchGib("prop_physics", "models/gibs/antlion_gib_small_2.mdl", Vector(0, 1, 5), 256, 512)
+	self:Garg_LaunchGib("prop_physics", "models/gibs/antlion_gib_small_3.mdl", Vector(0, 1, 5), 256, 512)
+	self:Garg_LaunchGib("prop_physics", "models/vj_base/gibs/alien/gib2.mdl", Vector(0, 1, 5), 256, 512)
+	self:Garg_LaunchGib("prop_physics", "models/vj_base/gibs/alien/gib3.mdl", Vector(0, 1, 5), 256, 512)
 end
 ---------------------------------------------------------------------------------------------------------------------------------------------
 function ENT:CustomOnKilled(dmginfo,hitgroup)
@@ -321,18 +492,7 @@ function ENT:CustomOnKilled(dmginfo,hitgroup)
 	ParticleEffect("gonarch_explode_i_b", self:GetPos(), Angle(0,0,0), nil)
 	ParticleEffect("gonarch_explode_l", self:GetPos(), Angle(0,0,0), nil)
 
-	self:CreateGibEntity("obj_vj_gib", "models/props_canal/winch02c.mdl", {BloodType="Yellow", CollisionDecal="YellowBlood", Pos=self:LocalToWorld(Vector(0, 1, 40))})
-	self:CreateGibEntity("obj_vj_gib", "models/props_c17/canisterchunk01h.mdl", {BloodType="Yellow", CollisionDecal="YellowBlood", Pos=self:LocalToWorld(Vector(0, 1, 40))})
-	self:CreateGibEntity("obj_vj_gib", "models/props_c17/oildrumchunk01d.mdl", {BloodType="Yellow", CollisionDecal="YellowBlood", Pos=self:LocalToWorld(Vector(0, 1, 40))})
-	self:CreateGibEntity("prop_ragdoll", "models/props_cets_aliens/gargantua_brain.mdl", {BloodType="Yellow", CollisionDecal="YellowBlood", Pos=self:LocalToWorld(Vector(0, 1, 120))})
-	self:CreateGibEntity("prop_ragdoll", "models/props_cets_aliens/gargantua_brain.mdl", {BloodType="Yellow", CollisionDecal="YellowBlood", Pos=self:LocalToWorld(Vector(0, 1, 120))})
-	self:CreateGibEntity("obj_vj_gib", "models/container_chunk02.mdl", {BloodType="Yellow", CollisionDecal="YellowBlood", Pos=self:LocalToWorld(Vector(0, 1, 40))})
-	self:CreateGibEntity("obj_vj_gib", "models/props_c17/oildrumchunk01e.mdl", {BloodType="Yellow", CollisionDecal="YellowBlood", Pos=self:LocalToWorld(Vector(0, 1, 35))})
-	self:CreateGibEntity("obj_vj_gib", "models/props_c17/oildrumchunk01e.mdl", {BloodType="Yellow", CollisionDecal="YellowBlood", Pos=self:LocalToWorld(Vector(0, 1, 35))})
-	self:CreateGibEntity("obj_vj_gib", "models/props_canal/winch02c.mdl", {BloodType="Yellow", CollisionDecal="YellowBlood", Pos=self:LocalToWorld(Vector(0, 1, 5))})
-	self:CreateGibEntity("obj_vj_gib", "models/props_canal/winch02c.mdl", {BloodType="Yellow", CollisionDecal="YellowBlood", Pos=self:LocalToWorld(Vector(0, 1, 5))})
-	self:CreateGibEntity("obj_vj_gib", "models/vj_base/gibs/alien/gib2.mdl", {BloodType="Yellow", CollisionDecal="YellowBlood", Pos=self:LocalToWorld(Vector(0, 1, 5))})
-	self:CreateGibEntity("obj_vj_gib", "models/vj_base/gibs/alien/gib3.mdl", {BloodType="Yellow", CollisionDecal="YellowBlood", Pos=self:LocalToWorld(Vector(0, 1, 5))})
+	self:Garg_SpawnFlyingGibs()
 end
 ---------------------------------------------------------------------------------------------------------------------------------------------
 function ENT:CustomOnRemove()

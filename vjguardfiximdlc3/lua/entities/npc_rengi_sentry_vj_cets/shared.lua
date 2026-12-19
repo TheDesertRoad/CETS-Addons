@@ -1,4 +1,4 @@
-ENT.Base 			= "npc_vj_creature_base"
+ENT.Base 			= "npc_engi_sentry_vj_cets"
 ENT.Type 			= "ai"
 ENT.PrintName 		= "Rebel Sentry"
 ENT.Author 			= "VALVe"

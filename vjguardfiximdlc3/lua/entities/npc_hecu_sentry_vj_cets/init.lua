@@ -6,15 +6,13 @@ include("shared.lua")
 	without the prior written consent of the author, unless otherwise indicated for stand-alone materials.
 -----------------------------------------------*/
 ENT.Model = "models/npcs/sentry_ground.mdl"
-ENT.StartHealth = GetConVar("sk_cets_hecu_sentry_health"):GetInt()
 ENT.HullType = HULL_HUMAN
-ENT.SightDistance = 3000
-ENT.SightAngle = 220
 ENT.VJ_NPC_Class = {"CLASS_UNITED_STATES"}
 ENT.EntitiesToNoCollide = {"npc_engi_vj_cets"}
 ENT.MovementType = VJ_MOVETYPE_PHYSICS
 ENT.CanTurnWhileStationary = false
 ENT.HasDeathCorpse = true
+ENT.SightAngle = 240
 
 ENT.ControllerParams = {
     FirstP_Bone = "barrel",
@@ -26,11 +24,11 @@ ENT.AllowIgnition = false  -- Can it be set on fire?
 ENT.Immune_Bullet = false  -- Immune to bullet damages
 ENT.Immune_Melee = false  -- Immune to melee damages (Ex: Slashes, stabs, punches, claws, crowbar, blunt attacks)
 ENT.Immune_Explosive = false  -- Immune to explosive damages (Ex: Grenades, rockets, bombs, missiles)
-ENT.Immune_Dissolve = false   -- Immune to dissolving damage (Ex: Combine ball)
+ENT.Immune_Dissolve = true   -- Immune to dissolving damage (Ex: Combine ball)
 ENT.Immune_Toxic = true  -- Immune to toxic effect damages (Ex: Acid, poison, radiation, gas)
 ENT.Immune_Fire = true  -- Immune to fire / flame damages
 ENT.Immune_Electricity = false -- Immune to electrical damages (Ex: Shocks, lasers, gravity gun)
-ENT.Immune_Sonic = false 
+ENT.Immune_Sonic = true
 ---------------------------------------------------------------------------------------------------------------------------------------------
 ENT.HasMeleeAttack = false
 ENT.CanChatMessage = false
@@ -65,11 +63,20 @@ local sdFiring = {
 	"npc/hturret/tu_fire1.wav"
 }
 
+ENT.SoundTbl_Retract = "npc/hturret/tu_spindown.wav"
+ENT.SoundTbl_Activate = "npc/hturret/tu_spinup.wav"
+ENT.SoundTbl_PingSearch = "npc/hturret/tu_ping.wav"
+
 local TURRET_STATUS_UNKNOWN   = -1
 local TURRET_STATUS_IDLE      = 0
 local TURRET_STATUS_DEPLOYING = 1
 local TURRET_STATUS_SEEKING   = 2
 local TURRET_STATUS_TARGETING = 3
+
+ENT.YawSearchMax = 90
+ENT.YawSearchMin = -90
+ENT.PitchSearchMax = 8
+ENT.PitchSearchMin = -8
 
 local TURRET_STATUS_SKINS = {
 	[TURRET_STATUS_UNKNOWN]   = 0,
@@ -78,31 +85,12 @@ local TURRET_STATUS_SKINS = {
 	[TURRET_STATUS_SEEKING]   = 2,
 	[TURRET_STATUS_TARGETING] = 3
 }
-
-ENT.Turret_Status = TURRET_STATUS_UNKNOWN
-ENT.Turret_HasLOS = false
-ENT.Turret_StandDown = true
-ENT.Turret_CurrentParameter = 0
-ENT.Turret_ScanDirSide = 0
-ENT.Turret_ScanDirUp = 0
-ENT.Turret_NextScanBeepT = 0
-ENT.Turret_ControllerStatus = 0
-ENT.Turret_IdleAnim = ACT_IDLE
-ENT.Turret_IdleAngryAnim = ACT_IDLE
-ENT.Turret_Down = 1
-ENT.IsGoingDown = 0
-ENT.Turret_Picked = 0
-ENT.Turret_DownLookYaw = 0
-ENT.Turret_DownLookPitch = 0
-ENT.Turret_DownLookNextT = 0
-ENT.Turret_DownLookSpeed = 8
-ENT.HasPoseParameterLooking = false
-ENT.Turret_IsFiring = false
-ENT.Turret_Picked = 0
-ENT.Turret_PickedSearching = false
 ---------------------------------------------------------------------------------------------------------------------------------------------
 function ENT:Init()
-	self:SetCollisionBounds(Vector(13, 13, 63), Vector(-13, -13, 0))
+	self:SetCollisionBounds(Vector(13, 13, 63), Vector(-13, -13, -3))
+
+	self:SetMaxHealth(GetConVar("sk_cets_hecu_sentry_health"):GetInt())
+	self:SetHealth(GetConVar("sk_cets_hecu_sentry_health"):GetInt())
 
 	local spr = ents.Create("env_sprite")
 	spr:SetKeyValue("model", "sprites/glow1.vmt")
@@ -110,7 +98,7 @@ function ENT:Init()
 	spr:SetKeyValue("rendermode", "9")
 	spr:SetKeyValue("renderfx", "14")
 	spr:SetKeyValue("rendercolor", "128 128 128")
-	spr:SetKeyValue("renderamt", "200")
+	spr:SetKeyValue("renderamt", "255")
 	spr:SetParent(self)
 	spr:Fire("SetParentAttachment", "alarm")
 	spr:Spawn()
@@ -133,52 +121,24 @@ function ENT:Init()
 	spr1:Activate()
 	self:DeleteOnRemove(spr1)
 
-	self.BulletOrigin = ents.Create("prop_dynamic")
-	self.BulletOrigin:SetModel("models/hunter/blocks/cube025x025x025.mdl")
-	self.BulletOrigin:SetPos(self:GetPos())
-	self.BulletOrigin:SetAngles(self:GetAngles())
-	self.BulletOrigin:SetRenderMode(RENDERMODE_NONE)
-	self.BulletOrigin:SetMoveType(MOVETYPE_NONE)
-	self.BulletOrigin:SetSolid(SOLID_NONE)
-	self.BulletOrigin:SetParent(self)
-	self.BulletOrigin:Spawn()
-	self.BulletOrigin:Activate()
-
-	local ejectID = self:LookupAttachment("eject")
-
-	if ejectID and ejectID > 0 then
-		self.BulletOrigin:Fire("SetParentAttachment", "eject")
-	end
-
-	self:DeleteOnRemove(self.BulletOrigin)
-
-	self:PhysicsInit(SOLID_VPHYSICS)
+	self:PhysicsInit(SOLID_VPHYSICS) // SOLID_BBOX
 
 	local phys = self:GetPhysicsObject()
 
 	if IsValid(phys) then
 		phys:Wake()
-		phys:SetMass(30000)
+		phys:SetMass(2048)
 	end
 
-	timer.Simple(2, function()
-		if IsValid(phys) then
+	timer.Simple(1, function()
+		if IsValid(phys) then	
 			phys:SetMass(30)
 		end
 	end)
-
-	local idleSeq = self:LookupSequence("idle")
-	local angrySeq = self:LookupSequence("idlealert")
-
-	if idleSeq >= 0 then
-		self.Turret_IdleAnim = self:GetSequenceActivity(idleSeq)
-	end
-
-	if angrySeq >= 0 then
-		self.Turret_IdleAngryAnim = self:GetSequenceActivity(angrySeq)
-	end
-
-	self.TurretSD_Turning = CreateSound(self, "npc/hturret/tu_active.wav")
+	
+	self.Turret_IdleAnim = self:GetSequenceActivity(self:LookupSequence("idle_closed"))
+	self.Turret_IdleAngryAnim = self:GetSequenceActivity(self:LookupSequence("idle"))
+	self.TurretSD_Turning = CreateSound(self, "npc/hturret/tu_active2.wav")
 	self.TurretSD_Turning:SetSoundLevel(60)
 	self.TurretSD_Alarm = CreateSound(self, "npc/hturret/tu_alert.wav")
 	self.TurretSD_Alarm:SetSoundLevel(75)
@@ -241,11 +201,6 @@ function ENT:OnThink()
 		self:SetSkin(skin)
 	end
 
-	if self.Turret_IsFiring then
-		VJ.STOPSOUND(self.TurretSD_Turning)
-		return
-	end
-
 	local parameter = self:GetPoseParameter("aim_yaw")
 
 	if parameter != self.Turret_CurrentParameter then
@@ -255,6 +210,28 @@ function ENT:OnThink()
 	end
 
 	self.Turret_CurrentParameter = parameter
+
+	if self.Turret_StandDown && self.Turret_Status == 0 && not self.Turret_SelfDestructing then
+
+		local speed = 512 * FrameTime()
+
+		local yaw = self:GetPoseParameter("aim_yaw")
+		local pitch = self:GetPoseParameter("aim_pitch")
+
+		yaw = math.Approach(yaw, 0, speed)
+		pitch = math.Approach(pitch, 0, speed)
+
+		if math.abs(yaw) < 0.01 then
+			yaw = 0
+		end
+
+		if math.abs(pitch) < 0.01 then
+			pitch = 0
+		end
+
+		self:SetPoseParameter("aim_yaw", yaw)
+		self:SetPoseParameter("aim_pitch", pitch)
+	end
 end
 ---------------------------------------------------------------------------------------------------------------------------------------------
 function ENT:EnterIdleState()
@@ -264,7 +241,7 @@ function ENT:EnterIdleState()
 	self:SetPoseParameter("aim_yaw", 0)
 	self:SetPoseParameter("aim_pitch", 0)
 
-	local seq = self:LookupSequence("spindown")
+	local seq = self:LookupSequence("retract")
 
 	if seq >= 0 then
 		self:ResetSequence(seq)
@@ -281,128 +258,6 @@ function ENT:EnterIdleState()
 	end
 
 	if IsValid(self.Turret_Sprite) then
-		self.Turret_Sprite:Fire("HideSprite")
-	end
-end
----------------------------------------------------------------------------------------------------------------------------------------------
-function ENT:OnThinkActive()
-	local phys = self:GetPhysicsObject()
-
-	if IsValid(phys) then
-		phys:Wake()
-	end
-
-	if self.Turret_IsFiring then
-		return
-	end
-
-	local upright = self:GetUp():Dot(Vector(0, 0, 1))
-
-	if upright < 0.7 then
-		if self.IsGoingDown == 0 then
-			self:Turret_PhysDown()
-			self.IsGoingDown = 1
-			self:Turret_DownLookRandom()
-		end
-
-		self:Turret_DownLookRandom()
-
-		return
-	else
-		if self.IsGoingDown == 1 then
-			self.IsGoingDown = 0
-			self.HasRangeAttack = true
-			self:Turret_Activate()
-		end
-	end
-
-	local enemy = self:GetEnemy()
-	local enemyValid = IsValid(enemy)
-
-	if self.Turret_Status == TURRET_STATUS_DEPLOYING then
-		return
-	end
-
-	if self.Turret_ControllerStatus == 1 or (not self.VJ_IsBeingControlled and (enemyValid or (self.Alerted and self.EnemyData and not self.EnemyData.Reset))) then
-		self.Turret_StandDown = false
-
-		local doScan = false
-
-		if enemyValid and not self.Turret_HasLOS and self.EnemyData and math.abs(self.EnemyData.VisibleTime - CurTime()) >= 1 then
-			doScan = true
-			self.HasPoseParameterLooking = false
-		else
-			if self.Turret_Status != TURRET_STATUS_TARGETING then
-				VJ.EmitSound(self, "npc/hturret/tu_spinup.wav", 70, 100)
-				self.NextDoAnyAttackT = CurTime() + 0.5
-			end
-
-			self:SetTurretStatus(TURRET_STATUS_TARGETING)
-			self.HasPoseParameterLooking = true
-		end
-
-		if not enemyValid or doScan then
-			self:SetTurretStatus(TURRET_STATUS_SEEKING)
-			self.HasPoseParameterLooking = false
-
-			if self.Turret_NextScanBeepT < CurTime() then
-				VJ.EmitSound(self, "npc/hturret/tu_ping.wav", 75, 100)
-
-				self.Turret_NextScanBeepT =CurTime() + 1
-			end
-
-			local yaw = self:GetPoseParameter("aim_yaw")
-
-			if yaw >= 80 then
-				self.Turret_ScanDirSide = 1
-			elseif yaw <= -80 then
-				self.Turret_ScanDirSide = 0
-			end
-
-			if self.Turret_ScanDirSide == 1 then
-				yaw = yaw - 5
-			else
-				yaw = yaw + 5
-			end
-
-			self:SetPoseParameter("aim_yaw", yaw)
-
-			local pitch =
-				self:GetPoseParameter("aim_pitch")
-
-			if pitch >= 15 then
-				self.Turret_ScanDirUp = 1
-
-			elseif pitch <= -15 then
-				self.Turret_ScanDirUp = 0
-			end
-
-			if self.Turret_ScanDirUp == 1 then
-				pitch = pitch - 1
-			else
-				pitch = pitch + 1
-			end
-
-			self:SetPoseParameter("aim_pitch", pitch)
-		end
-
-		return
-	end
-
-	self:SetTurretStatus(TURRET_STATUS_IDLE)
-
-	if self.Turret_ControllerStatus == 0 or (not self.VJ_IsBeingControlled and not self.Alerted) then
-		if not self.Turret_StandDown then
-			self.Turret_StandDown = true
-			self.HasPoseParameterLooking = false
-			self:PlayAnim("retract", true, 1)
-			self:EnterIdleState()
-
-			VJ.EmitSound(self, "npc/hturret/tu_spindown.wav", 70, 100)
-		end
-	end
-
-	if self.Turret_StandDown and self:GetPoseParameter("aim_yaw") == 0 then
 		self.Turret_Sprite:Fire("HideSprite")
 	end
 end
@@ -510,31 +365,51 @@ function ENT:OnRangeAttack(status, enemy)
 	end
 end
 ---------------------------------------------------------------------------------------------------------------------------------------------
-local bulletSpread = Vector(0.08716, 0.08716, 0.08716) * 1.25
----------------------------------------------------------------------------------------------------------------------------------------------
 function ENT:OnRangeAttackExecute(status, enemy, projectile)
-		self:PlayAnim("vjseq_fire", false)
-		
-		-- Bullet
-		local startPos = self:GetAttachment(self:LookupAttachment("muzzle")).Pos
+	if status == "Init" then
+		local attachId = self:LookupAttachment("muzzle")
+		local attach = attachId and attachId > 0 and self:GetAttachment(attachId) or nil
+		local startPos = attach and attach.Pos or (self:GetPos() + self:GetForward() * 24 + self:GetUp() * 20)
+		local startAng = attach and attach.Ang or self:GetAngles()
+		local flags = self:GetSpawnFlags()
+
+		if bit.band(flags, 256) ~= 0 or self:HasSpawnFlags(256) then
+			self:Turret_DryFire()
+			self:PlayAnim("idlealert", true, false)
+			return true
+		else
+			self:PlayAnim("vjseq_fire", false)
+		end
+
+		local aimTarget = IsValid(enemy) and self:GetAimPosition(enemy, startPos) or (startPos + startAng:Forward() * 256)
 		local bullet = {}
+
 		bullet.Num = 1
 		bullet.Src = startPos
-		bullet.Dir = (self:GetAimPosition(enemy, startPos) - startPos):GetNormal()
+		bullet.Dir = (aimTarget - startPos):GetNormal()
 		bullet.Spread = bulletSpread
 		bullet.Tracer = 1
 		bullet.TracerName = "Tracer"
 		bullet.Force = 5
 		bullet.Damage = 2
-		bullet.AmmoType = "SMG"
-		self:FireBullets(bullet)
+		bullet.AmmoType = "Pistol"
+bullet.Callback = function(attacker, tr, dmginfo)
 
-		ParticleEffectAttach("apc001_muzzleflash2_cets",PATTACH_POINT_FOLLOW,self,3)
+if attachId and attachId > 0 then
+    ParticleEffectAttach(
+        "apc001_muzzleflash_cets",
+        PATTACH_POINT_FOLLOW,
+        self,
+        attachId
+    )
+end
+end
+		self:FireBullets(bullet)
 
 		VJ.EmitSound(self, sdFiring, 90, math.random(100, 110))
 
-		-- Effects & Light
 		local fireLight = ents.Create("light_dynamic")
+
 		fireLight:SetKeyValue("brightness", "1")
 		fireLight:SetKeyValue("distance", "60")
 		fireLight:SetPos(startPos)
@@ -545,8 +420,11 @@ function ENT:OnRangeAttackExecute(status, enemy, projectile)
 		fireLight:Activate()
 		fireLight:Fire("TurnOn", "", 0)
 		fireLight:Fire("Kill", "", 0.07)
+
 		self:DeleteOnRemove(fireLight)
-	return true
+
+		return true
+	end
 end
 ---------------------------------------------------------------------------------------------------------------------------------------------
 local downbulletSpread = Vector(2, 2, 2)
@@ -575,14 +453,26 @@ function ENT:Turret_PhysDown()
 		return
 	end
 
+	if self.Turret_PhysDownActive then
+		return
+	end
+
+	self.Turret_PhysDownActive = true
+	self.IsGoingDown = 1
+
+	self.TurretSD_Alarm:PlayEx(1, 100)
+
 	self.HasRangeAttack = false
 	self.Turret_IsFiring = false
 	self.HasPoseParameterLooking = false
 	self.Turret_HasLOS = false
+
 	self:SetTurretStatus(TURRET_STATUS_SEEKING)
+
 	self.Turret_DownLookNextT = CurTime()
 	self.Turret_DownLookYaw = self:GetPoseParameter("aim_yaw")
 	self.Turret_DownLookPitch = self:GetPoseParameter("aim_pitch")
+
 	local ejectID = self:LookupAttachment("eject")
 
 	if not ejectID or ejectID <= 0 then
@@ -596,32 +486,49 @@ function ENT:Turret_PhysDown()
 	end
 
 	local bullet = {}
+
 	bullet.Num = 1
 	bullet.Src = eject.Pos
-	bullet.Dir = (self:GetPos() - eject.Pos):GetNormalized()
+	bullet.Dir = eject.Ang:Forward()
 	bullet.Spread = downbulletSpread
 	bullet.Tracer = 1
 	bullet.TracerName = "Tracer"
 	bullet.Force = 5
 	bullet.Damage = 2
-	bullet.AmmoType = "SMG1"
+	bullet.AmmoType = "Pistol"
 
-	for i = 1, 20 do
-		timer.Simple(i * 0.1, function()
+	for i = 1, 25 do
+		timer.Simple(i * 0.08, function()
 			if not IsValid(self) then
 				return
 			end
 
-			self:FireBullets(bullet)
-			self:PlayAnim("fire", true, false)
-			VJ.EmitSound(self, sdFiring, 70, 100)
+			local flags = self:GetSpawnFlags()
 
-			ParticleEffectAttach("apc001_muzzleflash2_cets",PATTACH_POINT_FOLLOW,self,3) 
+			if bit.band(flags, 256) ~= 0 or self:HasSpawnFlags(256) then
+				self:Turret_DryFire()
+				self:PlayAnim("idlealert", true, false)
+			else
+				self:FireBullets(bullet)
+				VJ.EmitSound(self, sdFiring, 70, 100)
+				self:PlayAnim("fire", true, false)
+			end
 
 			local fireLight = ents.Create("light_dynamic")
+
+			if not IsValid(fireLight) then
+				return
+			end
+
+			local attachId = self:LookupAttachment("muzzle")
+			local attach = attachId and attachId > 0 and self:GetAttachment(attachId) or nil
+			local startPos = attach and attach.Pos or (self:GetPos() + self:GetForward() * 24 + self:GetUp() * 20)
+			local startAng = attach and attach.Ang or self:GetAngles()
+			local flags = self:GetSpawnFlags()
+
 			fireLight:SetKeyValue("brightness", "1")
 			fireLight:SetKeyValue("distance", "60")
-			fireLight:SetPos(eject.Pos)
+			fireLight:SetPos(startPos)
 			fireLight:SetLocalAngles(self:GetAngles())
 			fireLight:Fire("Color", "255 128 100")
 			fireLight:SetParent(self)
@@ -629,6 +536,7 @@ function ENT:Turret_PhysDown()
 			fireLight:Activate()
 			fireLight:Fire("TurnOn", "", 0)
 			fireLight:Fire("Kill", "", 0.07)
+
 			self:DeleteOnRemove(fireLight)
 		end)
 	end
@@ -641,7 +549,7 @@ function ENT:Turret_PhysDown()
 		self.Turret_Down = 1
 		self:SetTurretStatus(TURRET_STATUS_UNKNOWN)
 		self:SetHealth(1)
-		self:TakeDamage(2)
+		self:TakeDamage(20)
 	end)
 end
 ---------------------------------------------------------------------------------------------------------------------------------------------
@@ -686,6 +594,35 @@ function ENT:Use(plyUse)
 	plyUse:PickupObject(self)
 end
 ---------------------------------------------------------------------------------------------------------------------------------------------
+function ENT:DoSpark(pos,intensity)
+	intensity = intensity or 1
+	local spark = ents.Create("env_spark")
+		spark:SetKeyValue("Magnitude",tostring(intensity))
+		spark:SetKeyValue("Spark Trail Length",tostring(intensity))
+		spark:SetPos(pos)
+		spark:Spawn()
+		spark:Fire("StartSpark", "", 0)
+	timer.Simple(0.1, function() if IsValid(spark) then spark:Remove() end end)
+end
+---------------------------------------------------------------------------------------------------------------------------------------------
+function ENT:CustomOnTakeDamage_BeforeDamage(dmginfo, hitgroup)
+	self.HasPainSounds = true -- If set to false, it won't play the pain sounds
+	if !dmginfo:IsExplosionDamage() then
+		if math.random(1, 1) == 1 then
+			self:EmitSound("physics/metal/metal_sheet_impact_bullet1.wav", 92, math.random(70, 90))
+			self.Spark1 = ents.Create("env_spark")
+			self.Spark1:SetPos(dmginfo:GetDamagePosition())
+			self.Spark1:Spawn()
+			self.Spark1:Fire("StartSpark", "", 0)
+			self.Spark1:Fire("StopSpark", "", 0.001)
+			self:DeleteOnRemove(self.Spark1)
+		end
+		self.HasPainSounds = false
+	else
+		self:DoSpark(dmginfo:GetDamagePosition(),5)
+	end
+end
+---------------------------------------------------------------------------------------------------------------------------------------------
 function ENT:CustomOnRemove()
 	VJ.STOPSOUND(self.TurretSD_Turning)
 	VJ.STOPSOUND(self.TurretSD_Alarm)
@@ -710,6 +647,68 @@ local function CleanupGib(ent)
 	end)
 end
 ---------------------------------------------------------------------------------------------------------------------------------------------
+function ENT:CustomOnKilled()
+	local angles = self:GetAngles()
+	local mypos = self:GetPos()
+
+	local corpseVelocity = self:GetVelocity()
+	local corpseAngularVelocity = Vector(0, 0, 0)
+
+	local phys = self:GetPhysicsObject()
+
+	if IsValid(phys) then
+		corpseVelocity = phys:GetVelocity()
+		corpseAngularVelocity = phys:GetAngleVelocity()
+	end
+end
+---------------------------------------------------------------------------------------------------------------------------------------------
+local sdGibCollide = {"physics/metal/metal_box_impact_hard1.wav", "physics/metal/metal_box_impact_hard2.wav", "physics/metal/metal_box_impact_hard3.wav"}
+---------------------------------------------------------------------------------------------------------------------------------------------
+function ENT:HandleGibOnDeath(dmginfo, hitgroup)
+	self.HasDeathSounds = false
+	self.Turret_Down = 0
+
+	VJ.EmitSound(self, "npc/turret_floor/detonate.wav", 70, 100)
+	ParticleEffect("explosion_turret_break", self:WorldSpaceCenter() + self:GetUp()*12, Angle(0, 0, 0), NULL)
+	util.BlastDamage(self, self, self:WorldSpaceCenter() + self:GetUp()*12, 120, 15)
+
+	local decalStart = self:GetPos() + Vector(0, 0, 32)
+	local decalEnd = self:GetPos() - Vector(0, 0, 256)
+
+	util.Decal("Scorch", decalStart, decalEnd, self)
+
+	for i = 1, 6 do
+		local gib = ents.Create("prop_physics")
+
+		if IsValid(gib) then
+			gib:SetModel("models/gibs/metal_gib" .. math.random(1, 5) .. ".mdl")
+			gib:SetPos(self:WorldSpaceCenter() + self:GetUp() * 12)
+			gib:SetCollisionGroup(COLLISION_GROUP_DEBRIS)
+			gib:Spawn()
+			gib:Activate()
+
+			CleanupGib(gib)
+
+			local phys = gib:GetPhysicsObject()
+
+			if IsValid(phys) then
+				phys:Wake()
+
+				local explosionPos = myPos
+				local dir = (gib:WorldSpaceCenter() - self:WorldSpaceCenter() + self:GetUp() * 12):GetNormalized()
+				local force = math.Clamp(DMG_BLAST, 15, 24) * 12
+
+				phys:SetVelocity(dir * force)
+				phys:AddAngleVelocity(VectorRand() * 2000)
+			end
+		end
+	end
+
+	self:CreateGibEntity("prop_physics", "models/gibs/metal_gib" .. math.random(1, 5) .. ".mdl",  {BloodType="", Pos=self:LocalToWorld(Vector(0, 0, 37)),  CollisionSound=sdGibCollide})
+
+	return true, {AllowSound = false}
+end
+---------------------------------------------------------------------------------------------------------------------------------------------
 function ENT:OnCreateDeathCorpse(dmginfo, hitgroup, corpse)
 	if not IsValid(corpse) then return end
 
@@ -720,12 +719,59 @@ function ENT:OnCreateDeathCorpse(dmginfo, hitgroup, corpse)
 
 	ParticleEffectAttach("smoke_exhaust_01a", PATTACH_POINT_FOLLOW, corpse, 4)
 
+	self.StartTime = CurTime()
+	self.NextBlip = CurTime()
+
+	local pos = myPos
+	local pitch = 100
+	local function beepSound(time, snd)
+		timer.Simple(time, function()
+			sound.Play(snd, pos, 80, pitch)
+		end)
+	end
+
+	beepSound(0, self.SoundTbl_PingSearch)
+	beepSound(1, self.SoundTbl_PingSearch)
+	beepSound(2, self.SoundTbl_PingSearch)
+	beepSound(3, self.SoundTbl_PingSearch)
+	beepSound(3.2, self.SoundTbl_PingSearch)
+	beepSound(3.4, self.SoundTbl_PingSearch)
+	beepSound(3.6, self.SoundTbl_PingSearch)
+	beepSound(3.8, self.SoundTbl_PingSearch)
+	beepSound(4, self.SoundTbl_PingSearch)
+	beepSound(4.1, self.SoundTbl_PingSearch)
+	beepSound(4.2, self.SoundTbl_PingSearch)
+	beepSound(4.3, self.SoundTbl_PingSearch)
+	beepSound(4.4, self.SoundTbl_PingSearch)
+	beepSound(4.5, self.SoundTbl_PingSearch)
+	beepSound(4.55, self.SoundTbl_PingSearch)
+	beepSound(4.6, self.SoundTbl_PingSearch)
+	beepSound(4.65, self.SoundTbl_PingSearch)
+	beepSound(4.7, self.SoundTbl_PingSearch)
+	beepSound(4.75, self.SoundTbl_PingSearch)
+	beepSound(4.8, self.SoundTbl_PingSearch)
+	beepSound(4.85, self.SoundTbl_PingSearch)
+	beepSound(4.9, self.SoundTbl_PingSearch)
+	beepSound(4.95, self.SoundTbl_PingSearch)
+	beepSound(5, self.SoundTbl_PingSearch)
+
+	timer.Simple(3, function()
+		if not IsValid(corpse) then return end
+
+		ParticleEffectAttach("burning_engine_01", PATTACH_POINT_FOLLOW, corpse, 4)
+	end)
+
 	timer.Simple(5, function()
 		if not IsValid(corpse) then return end
 		local explosionPos = corpse:WorldSpaceCenter() + corpse:GetUp() * 8
 
 		ParticleEffect("explosion_turret_break", explosionPos, Angle(0, 0, 0), nil)
 		util.BlastDamage(corpse, corpse, explosionPos, 80, 12)
+
+		local decalStart = explosionPos + Vector(0, 0, 32)
+		local decalEnd = explosionPos - Vector(0, 0, 256)
+
+		util.Decal("Scorch", decalStart, decalEnd, corpse)
 
 		VJ.EmitSound(corpse, "npc/turret_floor/detonate.wav", 90, math.random(95, 105))
 

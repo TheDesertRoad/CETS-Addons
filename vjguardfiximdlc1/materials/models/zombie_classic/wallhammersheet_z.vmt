@@ -2,8 +2,6 @@
 {
 	"$basetexture" "models/zombie_classic/wallhammersheet_z"
 	"$bumpmap" "models/hl2_wallhammer/wallhammersheet_n"
-	"$envmap" "cubemap"
-	"$envmapmask" "models/hl2_wallhammer/wallhammersheet_n"
 	"$phong" 1
 	"$phongboost" "2"
 	"$halflambert" "1"

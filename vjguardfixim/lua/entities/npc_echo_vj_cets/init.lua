@@ -16,6 +16,7 @@ ENT.AnimTbl_GrenadeAttack = {"grenthrow"}
 ENT.GrenadeAttackAttachment = "anim_attachment_LH"
 ENT.TimeUntilGrenadeIsReleased = 0.82 -- Time until the grenade is released
 ENT.GrenadeAttackEntity = "npc_grenade_frag" -- The entity that the SNPC throws | Half Life 2 Grenade: "npc_grenade_frag"
+ENT.NumGrenades = 2
 
 ENT.AnimTbl_Medic_GiveHealth = {"harassfront1"} -- Animations is plays when giving health to an ally
 ENT.Medic_TimeUntilHeal = 0.5 -- Time until the ally receives health | Set to false to let the base decide the time
@@ -43,10 +44,23 @@ function ENT:Init()
 	self.gascan:SetCollisionGroup(COLLISION_GROUP_WEAPON)
 	self.gascan:Spawn()
 	self.gascan:Activate()
+
+	self.GrenadesThrown = 0
 end
 ---------------------------------------------------------------------------------------------------------------------------------------------
 function ENT:Controller_IntMsg(ply, controlEnt)
 	ply:ChatPrint("ALT (walk key): Deploy Manhack (if available)")
+end
+---------------------------------------------------------------------------------------------------------------------------------------------
+function ENT:OnGrenadeAttackExecute(status, grenade, overrideEnt, landDir, landingPos)
+	if status == "PostSpawn" and IsValid(grenade) then
+		self.GrenadesThrown = self.GrenadesThrown + 1
+
+		if self.GrenadesThrown >= self.NumGrenades then
+			self.HasGrenadeAttack = false
+			self:SetBodygroup(2, 1)
+		end
+	end
 end
 ---------------------------------------------------------------------------------------------------------------------------------------------
 function ENT:OnDeathWeaponDrop(dmginfo, hitgroup, wepEnt)

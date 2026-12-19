@@ -31,7 +31,32 @@ SWEP.Idle = 0
 SWEP.IdleTimer = CurTime()
 SWEP.Recoil = 0
 SWEP.RecoilTimer = CurTime()
+--------------------------------------------------------------------------------|
+SWEP.VanillaStyleRecoil = {
+	MaxVerticalKick = 12,
+	MaxHorizontalKick = 3,
+	HorizontalKickDivisor = 3,
+	SlideLimit = 6,
 
+	KickMinX = 1,
+	KickMinY = 0.8,
+	KickMinZ = 0.8,
+
+	PunchScale = 0.5,
+	Dampen = 1,
+	Scale = 1,
+
+	PitchLimit = 32,
+	YawLimit = 5,
+	RollLimit = 4,
+
+	GapMultiplier = 0.35,
+	MinResetGap = 0.15,
+
+	RandomYaw = true,
+	RandomRoll = true
+}
+--------------------------------------------------------------------------------|
 SWEP.Primary.Sound = 	"Cets_Weapon_HIVEH.Fire"
 SWEP.Primary.ClipSize = -1
 SWEP.Primary.DefaultClip = 8
@@ -41,7 +66,7 @@ SWEP.Primary.Ammo = "Hornet_CETS"
 SWEP.Primary.TakeAmmo = 1
 SWEP.Primary.Delay = 0.3
 SWEP.Primary.Force = 100
-
+--------------------------------------------------------------------------------|
 SWEP.Secondary.ClipSize = -1
 SWEP.Secondary.DefaultClip = -1
 SWEP.Secondary.Automatic = true
@@ -117,17 +142,8 @@ function SWEP:PrimaryAttack()
 	self.Idle = 0
 	self.IdleTimer = CurTime() + self.Owner:GetViewModel():SequenceDuration()
 
-	if ( CLIENT || game.SinglePlayer() ) and IsFirstTimePredicted() then
-		self.Recoil = math.random( 1, 2 )
-		self.RecoilTimer = CurTime() + self.Secondary.Delay
-
-		if self.Recoil == 1 then
-			self.Owner:SetEyeAngles( self.Owner:EyeAngles() + Angle( -2.5, 0, 0 ) )
-		end
-
-		if self.Recoil == 2 then
-			self.Owner:SetEyeAngles( self.Owner:EyeAngles() + Angle( 2.5, 0, 0 ) )
-		end
+	if SERVER then
+		CETS.VanillaStyleRecoil.Apply(self, owner)
 	end
 end
 --------------------------------------------------------------------------------|
@@ -173,16 +189,8 @@ function SWEP:SecondaryAttack()
 	self.Idle = 0
 	self.IdleTimer = CurTime() + self.Owner:GetViewModel():SequenceDuration()
 
-	if ( CLIENT || game.SinglePlayer() ) and IsFirstTimePredicted() then
-		self.Recoil = math.random( 1, 2 )
-		self.RecoilTimer = CurTime() + self.Secondary.Delay
-			if self.Recoil == 1 then
-				self.Owner:SetEyeAngles( self.Owner:EyeAngles() + Angle( -2.5, 0, 0 ) )
-			end
-
-			if self.Recoil == 2 then
-				self.Owner:SetEyeAngles( self.Owner:EyeAngles() + Angle( 2.5, 0, 0 ) )
-		end
+	if SERVER then
+		CETS.VanillaStyleRecoil.Apply(self, owner)
 	end
 end
 --------------------------------------------------------------------------------|
@@ -226,28 +234,26 @@ function SWEP:Think()
 end
 ---------------------------------------------------------------------------------------------------------------------------------------------
 if CLIENT then
-	function SWEP:CreateWeaponSelectionFonts(height)
-		local scale = (height*0.8)/64 --ScrH()/480
-		
-		surface.CreateFont("CETS_HHfont_Glow", {
-			font = "CETS",
-			size = math.min(42*scale, 150), --165
-			weight = 500,
-			antialias = true,
-			additive = true,
-			blursize = 5*scale,
-			scanlines = 2*scale
-		})
+	local scale = (ScrH() * 0.8) / 480
+	local fontSize = math.Clamp(52 * scale, 4, 150)
 
-		surface.CreateFont("CETS_HHfont", {
-			font = "CETS",
-			size = math.min(42*scale, 150), --150
-			weight = 500,
-			antialias = true,
-			additive = true
-		})
-		
-	end
+	surface.CreateFont("CETS_HIVEHANDfont_Glow", {
+		font = "CETS",
+		size = fontSize,
+		weight = 500,
+		antialias = true,
+		additive = true,
+		blursize = 5 * scale,
+		scanlines = 2 * scale
+	})
+
+	surface.CreateFont("CETS_HIVEHANDfont", {
+		font = "CETS",
+		size = fontSize,
+		weight = 500,
+		antialias = true,
+		additive = true
+	})
 
 	local function GetHUDColor()
 		local path = "resource/ClientScheme.res"
@@ -257,6 +263,7 @@ if CLIENT then
 		end
 
 		local contents = file.Read(path, "GAME")
+
 		if not contents then
 			return Color(255, 220, 0, 220)
 		end
@@ -270,27 +277,20 @@ if CLIENT then
 		return Color(tonumber(r), tonumber(g), tonumber(b), tonumber(a))
 	end
 
-	local prevScrH = nil
+	local hudColor = GetHUDColor()
+	local glowColor = Color(hudColor.r, hudColor.g, hudColor.b, 255)
+	local normalColor = Color(hudColor.r, hudColor.g, hudColor.b, hudColor.a)
 
-	SWEP.DrawWeaponSelection = function(self, x, y, w, h, alpha)
+	function SWEP:DrawWeaponSelection(x, y, w, h, alpha)
 		self.PrintName = "HORNET GUN"
-		if h != prevScrH then
-			self:CreateWeaponSelectionFonts(h)
-			prevScrH = h
-		end
-			local hudColor = GetHUDColor()
-		
-			r = hudColor.r
-			g = hudColor.g
-			b = hudColor.b
-
-		local glowAlpha = 255
 
 		local icon = "g"
 		local cx = x + w / 2
 		local cy = y + h / 2
 
-		draw.SimpleText(icon, "CETS_HHfont_Glow", cx, cy, Color(r, g, b, glowAlpha), TEXT_ALIGN_CENTER, TEXT_ALIGN_CENTER)
-		draw.SimpleText(icon, "CETS_HHfont", cx, cy, Color(r, g, b, alpha), TEXT_ALIGN_CENTER, TEXT_ALIGN_CENTER)
+		normalColor.a = alpha or 255
+
+		draw.SimpleText(icon, "CETS_HIVEHANDfont_Glow", cx, cy, glowColor, TEXT_ALIGN_CENTER, TEXT_ALIGN_CENTER)
+		draw.SimpleText(icon, "CETS_HIVEHANDfont", cx, cy, normalColor, TEXT_ALIGN_CENTER, TEXT_ALIGN_CENTER)
 	end
 end

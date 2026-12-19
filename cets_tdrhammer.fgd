@@ -163,10 +163,6 @@
 [
 ]
 
-@NPCClass base(BaseNPC) studio("models/props_extra_effect/fog.mdl") = npc_toxic_gas_vj_cets : "Combine Ordinal"
-[
-]
-
 @NPCClass base(BaseNPC) studio("models/hl2_wscanner_tri.mdl") = npc_wastescan_pair_nova_vj_cets : "(Nova Prospekt) Wasteland Scanner"
 [
 ]
@@ -191,6 +187,161 @@
 @PointClass base(Weapon) studio("models/effects/combineball.mdl") = weapon_ply_ki_comb2 : "Ki Attack 2" []
 @PointClass base(Weapon) studio("models/weapons/w_oicw.mdl") = weapon_vj_cets_oicw : "OICW" []
 @PointClass base(Weapon) studio("models/weapons/w_smg2.mdl") = weapon_vj_cets_mp5k : "MP5K" []
+
+@PointClass base(Angles) studio("models/combine_turrets/floor_turret.mdl") = ent_cets_sentry_corpse : "Sentry Corpse" []
+@PointClass base(Angles) iconsprite("editor/cets_projectile.vmt") = npc_acid_throw_vj_cets : "Acid Throw" []
+@PointClass base(Angles) iconsprite("editor/cets_projectile.vmt") = npc_fire_throw_vj_cets : "Fire Throw" []
+@PointClass base(Angles) iconsprite("editor/cets_projectile.vmt") = npc_toxic_gas_vj_cets : "Toxic Gas" []
+@PointClass base(Angles) studio("models/effects/combineball.mdl") = obj_vj_cets_combineball : "Cets Combine Ball" []
+@PointClass base(Angles) iconsprite("editor/cets_projectile.vmt") = obj_vj_cets_extractor : "Cets Extractor" []
+@PointClass base(Angles) iconsprite("editor/cets_projectile.vmt") = obj_vj_cets_extractor_acid : "Cets Acid Extractor" []
+@PointClass base(Angles) iconsprite("editor/cets_projectile.vmt") = obj_vj_cets_extractor_heal : "Cets Healing Extractor" []
+@PointClass base(Angles) iconsprite("editor/cets_projectile.vmt") = obj_vj_cets_extractor_sonic : "Cets Sonic Extractor" []
+@PointClass base(Angles) iconsprite("editor/cets_projectile.vmt") = obj_vj_cets_gascan : "Cets Gascan" []
+@PointClass base(Angles) iconsprite("editor/cets_projectile.vmt") = obj_vj_cets_gascan_nd : "Cets Gascan No Dance" []
+@PointClass base(Angles) iconsprite("editor/cets_projectile.vmt") = obj_vj_cets_gascan_x2 : "Cets Gascan XL" []
+@PointClass base(Angles) iconsprite("editor/cets_projectile.vmt") = obj_vj_cets_gascan_x2_flamer : "Cets Gascan Flamer" []
+@PointClass base(Angles) studio("models/misc/cube025x025x025.mdl") = obj_vj_cets_generic_shit : "GENERIC SHIT FOR PROJECTILES THAT SHOOT WHEN THEY ARE NOT SUPPOSSED TO BE SHOOT!!!!!!!" []
+@PointClass base(Angles) iconsprite("editor/cets_projectile.vmt") = obj_vj_cets_grenade_blind : "Cets Flashbang" []
+@PointClass base(Angles) iconsprite("editor/cets_projectile.vmt") = obj_vj_cets_grenade_rifle : "Cets AR2 Grenade" []
+@PointClass base(Angles) iconsprite("editor/cets_projectile.vmt") = obj_vj_cets_hunter_flechette : "Cets Hunter Flechette" []
+@PointClass base(Angles) iconsprite("editor/cets_projectile.vmt") = obj_vj_cguard_extractor : "Cets AR2 Extractor" []
+@PointClass base(Angles) iconsprite("editor/cets_projectile.vmt") = obj_vj_combvort_orb : "Cets Combine Heal Orb Vort" []
+@PointClass base(Angles) iconsprite("editor/cets_projectile.vmt") = obj_vj_gasser_extractor : "Cets Poison Gas Grenade" []
+@PointClass base(Angles) iconsprite("editor/cets_projectile.vmt") = obj_vj_hopwire : "Cets Hopwire" []
+@PointClass base(Angles) iconsprite("editor/cets_projectile.vmt") = obj_vj_knife : "Cets Knife" []
+@PointClass base(Angles) iconsprite("editor/cets_projectile.vmt") = obj_vj_nothing_of_the_lazyness : "LAZZZZZZZYYYYY" []
+@PointClass base(Angles) iconsprite("editor/cets_projectile.vmt") = obj_vj_rocket_apc : "Cets Rocket" []
+@PointClass base(Angles) iconsprite("editor/cets_projectile.vmt") = obj_vj_rocket_apc_but_laser : "Cets Laser Rocket" []
+@PointClass base(Angles) iconsprite("editor/cets_projectile.vmt") = obj_vj_rocket_apc_but_laser_that_follows : "Cets Rocket That Follows a Laser" []
+@PointClass base(Angles) iconsprite("editor/cets_projectile.vmt") = obj_vj_xen_bionade : "Cets Xenade" []
+@PointClass base(Angles) iconsprite("editor/cets_projectile.vmt") = obj_vj_xrang_extractor : "Cets KI Attack" []
+@PointClass base(Angles) iconsprite("editor/cets_projectile.vmt") = obj_vj_xrang_extractor_a : "Cets KI Attack" []
+
+@PointClass base(Angles) studio("models/misc/cets_water_sphere025x025.mdl") = ent_cets_blob_particle : "Liquid Blob" []
+@PointClass base(Angles) studio("models/maxofs2d/cube_tool.mdl") = ent_cets_blob_spawner : "Liquid Blob Spawner"
+[
+	spawn_entity_class(string) : "Entity class to spawn" : "ent_cets_blob_particle"
+
+	spawn_interval_min(float) : "Minimum spawn interval" : "0.1"
+	spawn_interval_max(float) : "Maximum spawn interval" : "0.2"
+
+	spawn_amount_min(integer) : "Minimum entities per cycle" : 1
+	spawn_amount_max(integer) : "Maximum entities per cycle" : 1
+
+	spawn_offset_min(vector) : "Minimum local spawn offset" : "16 0 0"
+	spawn_offset_max(vector) : "Maximum local spawn offset" : "16 0 32"
+
+	spawn_pitch_min(float) : "Minimum pitch" : "0"
+	spawn_pitch_max(float) : "Maximum pitch" : "360"
+
+	spawn_yaw_min(float) : "Minimum yaw" : "0"
+	spawn_yaw_max(float) : "Maximum yaw" : "360"
+
+	spawn_roll_min(float) : "Minimum roll" : "0"
+	spawn_roll_max(float) : "Maximum roll" : "360"
+
+	spawn_velocity_min(vector) : "Minimum local velocity" : "220 0 0"
+	spawn_velocity_max(vector) : "Maximum local velocity" : "220 0 0"
+
+	spawn_impulse_min(vector) : "Minimum local impulse" : "80 0 0"
+	spawn_impulse_max(vector) : "Maximum local impulse" : "80 0 0"
+
+	max_alive(integer) : "Maximum alive entities (0 = unlimited)" : 0
+
+	wake_physics(choices) : "Wake spawned physics" : 1 =
+	[
+		0 : "No"
+		1 : "Yes"
+	]
+	
+	invisible_model(choices) : "Make the spawn model invisible" : 1 =
+	[
+		0 : "No"
+		1 : "Yes"
+	]
+	
+	spawnvisualrandomsize(choices) : "Random Particle Size" : 1 =
+	[
+		0 : "Disabled"
+		1 : "Enabled"
+	]
+
+	spawnvisualminradius(float) : "Minimum Radius" : "8"
+	spawnvisualmaxradius(float) : "Maximum Radius" : "24"
+	spawnvisualradius(float) : "Visual Radius" : "16"
+	spawnvisualbaseradius(float) : "Base Radius" : "16"
+
+	spawnvisualcolor(color255) : "Particle Color (RGB)" : "255 245 255 255"
+	spawnvisualalpha(float) : "Particle Alpha (0-255 or 0-1)" : "64"
+	spawnvisualmaterial(string) : "Particle Material" : "models/thekins/water/fx_water_a"
+
+	spawnvisualquality(float) : "Mesh Quality" : "1.0"
+	spawnvisualbasesegments(integer) : "Base Segments" : 24
+	spawnvisualbaserings(integer) : "Base Rings" : 16
+	spawnvisualminsegments(integer) : "Minimum Segments" : 8
+	spawnvisualminrings(integer) : "Minimum Rings" : 6
+
+	spawnvisualdeform(choices) : "Enable Deformation" : 1 =
+	[
+		0 : "Disabled"
+		1 : "Enabled"
+	]
+
+	spawnvisualdeformamount(float) : "Deformation Amount" : "0.25"
+	spawnvisualdeformmin(float) : "Minimum Deformation" : "0.25"
+	spawnvisualdeformmax(float) : "Maximum Deformation" : "2.0"
+
+	spawnvisualwavecount(integer) : "Wave Count" : 8
+	spawnvisualwaveminstrength(float) : "Minimum Wave Strength" : "0.024"
+	spawnvisualwavemaxstrength(float) : "Maximum Wave Strength" : "0.36"
+	spawnvisualwaveminfrequency(float) : "Minimum Wave Frequency" : "0.5"
+	spawnvisualwavemaxfrequency(float) : "Maximum Wave Frequency" : "2.0"
+
+	spawnvisualbumpcount(integer) : "Bump Count" : 7
+	spawnvisualbumpminstrength(float) : "Minimum Bump Strength" : "0.045"
+	spawnvisualbumpmaxstrength(float) : "Maximum Bump Strength" : "0.110"
+	spawnvisualbumpminpower(float) : "Minimum Bump Power" : "2.0"
+	spawnvisualbumpmaxpower(float) : "Maximum Bump Power" : "5.0"
+	spawnvisualdentchance(float) : "Dent Chance (0-1)" : "0.45"
+
+	spawnvisualseed(integer) : "Visual Seed (0 = Random)" : 0
+	
+	spawnliquidpushenabled(choices) : "Enable Liquid Push" : 0 =
+	[
+		0 : "Disabled"
+		1 : "Enabled"
+	]
+
+	spawnliquidpushinterval(float) : "Liquid Push Interval" : "0.035"
+	spawnliquidpushextraradius(float) : "Liquid Push Extra Radius" : "28"
+	spawnliquidpushminspeed(float) : "Liquid Push Minimum Speed" : "125"
+	spawnliquidpushstrength(float) : "Liquid Push Strength" : "512"
+	spawnliquidpushmaximpulse(float) : "Liquid Push Maximum Impulse" : "20000"
+	spawnliquidpushmaxentities(integer) : "Liquid Push Maximum Entities" : 24
+
+	spawnliquidcollidedie(choices) : "Remove Particle on Collision" : 1 =
+	[
+		0 : "Disabled"
+		1 : "Enabled"
+	]
+
+	spawnliquidcollideparticle(string) : "Collision Effect Particle" : "paint_splat_erase_01_CETS"
+
+	spawnliquidcollidesoundbase(string) : "Collision Sound Base (empty = default)" : ""
+	spawnliquidcollidesoundvolume(float) : "Collision Sound Volume" : "60"
+	spawnliquidcollidesoundminpitch(integer) : "Collision Sound Minimum Pitch" : 90
+	spawnliquidcollidesoundmaxpitch(integer) : "Collision Sound Maximum Pitch" : 110
+
+	spawnliquidwaterconvertenabled(choices) : "Enable Water Conversion" : 1 =
+	[
+		0 : "Disabled"
+		1 : "Enabled"
+	]
+
+	spawnliquidwatercheckinterval(float) : "Water Check Interval" : "0.075"
+	spawnliquidwaterproximity(float) : "Water Conversion Proximity" : "1"
+]
 
 //-------------------------------------------------------------------------
 //
@@ -485,6 +636,33 @@
 @PointClass base(Weapon) studio("models/weapons/w_hl2_hgun.mdl") = weapon_ply_hornetgun : "Hornet Gun" []
 @PointClass base(Weapon) studio("models/headcrab.mdl") = weapon_ply_brickbat : "(CETS) Brickbat" []
 
+@PointClass base(Angles) iconsprite("editor/cets_projectile.vmt") = obj_vj_acidspit : "Acid Spit" []
+@PointClass base(Angles) iconsprite("editor/cets_projectile.vmt") = obj_vj_antlionspit : "Antlion Spit" []
+@PointClass base(Angles) iconsprite("editor/cets_projectile.vmt") = obj_vj_batspit : "Stukabat Spit" []
+@PointClass base(Angles) iconsprite("editor/cets_projectile.vmt") = obj_vj_bullspit : "Bullsquid Spit" []
+@PointClass base(Angles) iconsprite("editor/cets_projectile.vmt") = obj_vj_electricspit : "Electrical Spit" []
+@PointClass base(Angles) iconsprite("editor/cets_projectile.vmt") = obj_vj_gonomespit : "Gonome Spit" []
+@PointClass base(Angles) iconsprite("editor/cets_projectile.vmt") = obj_vj_jeffvomit : "Jeff Spit" []
+@PointClass base(Angles) iconsprite("editor/cets_projectile.vmt") = obj_vj_pitbullet : "Pitdrone Spike" []
+@PointClass base(Angles) iconsprite("editor/cets_projectile.vmt") = obj_vj_stinger_spit : "Stinger Spit" [] 
+@PointClass base(Angles) iconsprite("editor/cets_projectile.vmt") = obj_vj_superspit : "Super Acid Spit" []
+@PointClass base(Angles) iconsprite("editor/cets_projectile.vmt") = obj_vj_alienhornet : "Alien Hornet" []
+@PointClass base(Angles) iconsprite("editor/cets_projectile.vmt") = obj_vj_alienhornet_ng : "Alien Hornet No Effect" []
+@PointClass base(Angles) iconsprite("editor/cets_projectile.vmt") = obj_vj_alienhornet_ply : "Player Alien Hornet" []
+@PointClass base(Angles) iconsprite("editor/cets_projectile.vmt") = obj_vj_cets_biocan_nd : "Bloater" []
+@PointClass base(Angles) iconsprite("editor/cets_projectile.vmt") = obj_vj_garg_energyorb : "Gargantua Orb" []
+@PointClass base(Angles) iconsprite("editor/cets_projectile.vmt") = obj_vj_gonarchspit : "Gonarch Spit" []
+@PointClass base(Angles) iconsprite("editor/cets_projectile.vmt") = obj_vj_gonarchspit_baby : "Fecundated Gonarch Spit" []
+@PointClass base(Angles) iconsprite("editor/cets_projectile.vmt") = obj_vj_racexenergyorb : "Voltigore Orb" [] 
+@PointClass base(Angles) iconsprite("editor/cets_projectile.vmt") = obj_vj_racexenergyorb_b : "Shockroach Orb" []
+@PointClass base(Angles) iconsprite("editor/cets_projectile.vmt") = obj_vj_racexenergyorb_b_big : "Shockroach Discharge Orb" []
+@PointClass base(Angles) iconsprite("editor/cets_projectile.vmt") = obj_vj_vort_orb : "Vort Heal Orb" []
+@PointClass base(Angles) iconsprite("editor/cets_projectile.vmt") = obj_vj_vortalenergyorb : "Mind Orb" []
+@PointClass base(Angles) iconsprite("editor/cets_projectile.vmt") = obj_vj_vortalenergyorb_b : "Mega Mind Orb" []
+@PointClass base(Angles) iconsprite("editor/cets_projectile.vmt") = obj_vj_zombgrenade : "Zombine Grenade" []
+@PointClass base(Angles) studio("models/props_cets_aliens/boomerplant_exploded.mdl") = sent_boomplantbody_vj_cets : "Boomerplant Body" []
+@PointClass base(Angles) studio("models/fungalfauna_body.mdl") = sent_fungalfaunabody_vj_cets : "Fungal Fauna Body" []
+
 //-------------------------------------------------------------------------
 //
 // NPCs --- Combine's Experimental Transhumans and Synths --- Humans Addon
@@ -645,6 +823,11 @@
 @PointClass base(Weapon) studio("models/weapons/w_hl2_egon.mdl") = weapon_vj_cets_egon : "Gluon Gun" []
 @PointClass base(Weapon) studio("models/weapons/w_hl2_m16.mdl") = weapon_vj_cets_m16 : "M16" []
 
+@PointClass base(Angles) iconsprite("editor/cets_projectile.vmt") = obj_vj_cets_moly : "Molotov Throw" [] 
+@PointClass base(Angles) iconsprite("editor/cets_projectile.vmt") = obj_vj_cets_grenade_mp5 : "MP5 Grenade" []
+@PointClass base(Angles) iconsprite("editor/cets_projectile.vmt") = obj_vj_cets_hecxtrac : "Hand Grenade" []
+@PointClass base(Angles) iconsprite("editor/cets_projectile.vmt") = obj_vj_rocket_apc_hecu : "HECU Rocket" []
+
 //-------------------------------------------------------------------------
 //
 // NPCs --- Combine's Experimental Transhumans and Synths --- Portal Addon
@@ -799,6 +982,9 @@
 @PointClass base(Item) studio("models/props_phx/mk-82.mdl")= ent_cets_nuke_a : "Nuclear Bomb" []
 @PointClass base(Item) studio("models/props_phx/ww2bomb.mdl")= ent_cets_nuke_b : "Cleaning Bomb" []
 @PointClass base(Item) studio("models/props_phx/misc/egg.mdl")= ent_cets_egg : "Physical Egg" []
+@PointClass base(Item) studio("models/items/cets_hev_suit.mdl")= item_animated_suit : "H.E.V. Suit HL2" []
+@PointClass base(Item) studio("models/items/cets_bm_hevsuit.mdl")= item_animated_suit_bm : "H.E.V. Suit BM" []
+
 
 @PointClass base(Item) iconsprite("editor/cets_food.vmt") = ent_hlfood_apple : "Apple" []
 @PointClass base(Item) iconsprite("editor/cets_food.vmt") = ent_hlfood_banana : "Banana" []
@@ -855,3 +1041,7 @@
 		128 : "White" : 0
 	]
 ]
+
+@PointClass base(Angles) iconsprite("editor/cets_projectile.vmt") = obj_vj_cets_egg : "Egg Throw" []
+@PointClass base(Angles) iconsprite("editor/cets_projectile.vmt") = obj_vj_cets_gasctruck : "Gastank" []
+@PointClass base(Angles) iconsprite("editor/cets_projectile.vmt") = obj_vj_cets_ladder : "Ladder" []

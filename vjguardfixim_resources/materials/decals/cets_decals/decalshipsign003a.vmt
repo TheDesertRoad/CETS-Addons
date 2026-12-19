@@ -2,7 +2,7 @@
 {
 	// Original shader: DecalBaseTimesLightmapAlphaBlend
 	"$translucent" 1
-	"$basetexture" "Decals/decalshipsign003a"
+	"$basetexture" "decals/cets_decals/decalshipsign003a"
 	"$decal" 1
 	"$decalscale" 0.125
 	"%keywords" "borealis"

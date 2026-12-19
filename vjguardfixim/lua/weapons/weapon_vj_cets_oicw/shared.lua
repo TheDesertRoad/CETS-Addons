@@ -17,11 +17,67 @@ SWEP.ReplacementWeapon = false
 SWEP.ViewModelFOV			= 40
 SWEP.DrawCrosshair = true
 --------------------------------------------------------------------------------|
+SWEP.VanillaStyleRecoil = {
+	MaxVerticalKick = 6,
+	MaxHorizontalKick = 30,
+	HorizontalKickDivisor = 6,
+	SlideLimit = 8,
+
+	KickMinX = 0.1,
+	KickMinY = 0.2,
+	KickMinZ = 0.1,
+
+	PunchScale = 0.5,
+	Dampen = 1,
+	Scale = 1,
+
+	PitchLimit = 2,
+	YawLimit = 10,
+	RollLimit = 1,
+
+	GapMultiplier = 1.15,
+	MinResetGap = 0.5,
+
+	RandomYaw = true,
+	RandomRoll = true
+}
+--------------------------------------------------------------------------------|
+SWEP.VanillaStyleRecoil_Scoped = {
+	MaxVerticalKick = 6,
+	MaxHorizontalKick = 30,
+	HorizontalKickDivisor = 6,
+	SlideLimit = 5,
+
+	KickMinX = 0.1,
+	KickMinY = 0.1,
+	KickMinZ = 0.1,
+
+	PunchScale = 0.1,
+	Dampen = 1,
+	Scale = 1,
+
+	PitchLimit = 2,
+	YawLimit = 10,
+	RollLimit = 1,
+
+	GapMultiplier = 0.15,
+	MinResetGap = 0.5,
+
+	RandomYaw = true,
+	RandomRoll = true
+}
+--------------------------------------------------------------------------------|
+local function ResetVanillaStyle_Recoil(weapon)
+	if SERVER and CETS && CETS.VanillaStyleRecoil && CETS.VanillaStyleRecoil.Reset then
+		CETS.VanillaStyleRecoil.Reset(weapon)
+	end
+end
+--------------------------------------------------------------------------------|
 SWEP.Primary.Sound				= "Cets_Weapon_OICW.Fire"
 SWEP.Primary.Damage		= GetConVar("sk_plr_cets_dmg_oicw"):GetInt()
 SWEP.Primary.NumShots		= 1						
 SWEP.Primary.Delay			= 0.09
-SWEP.Primary.ClipSize		= GetConVar("sk_max_cets_oicw"):GetInt()		
+SWEP.Primary.ClipSize		=  GetConVar("sk_max_cets_oicw"):GetInt()		
 SWEP.Primary.DefaultClip	                  = GetConVar("sk_max_cets_oicw_bullet"):GetInt()	
 SWEP.Primary.Force			= 7
 SWEP.Primary.Automatic		= 1	
@@ -60,7 +116,7 @@ function SWEP:OnPrimaryAttack()
 			util.Effect( "MuzzleFlash", ef )
 	end
 end
---------------------------------------------------------------------------------|
+---------------------------------------------------------------------------------------------------------------------------------------------
 function SWEP:DrawHUD()
 	if not self:GetNWBool("Scoped", false) then return end
 
@@ -291,21 +347,25 @@ function SWEP:PrimaryAttack(UseAlt)
 			self.Owner:FireBullets( bullet );
 		end
 
-		local PlayerPos = self.Owner:GetShootPos()
-		local PlayerAim = self.Owner:GetAimVector()
- 
-		local rnda = self.Primary.Recoil * -1 
-		local rndb = self.Primary.Recoil * math.random(-1, 1) 
-	
-		self:TakePrimaryAmmo(1) 
+		self:TakePrimaryAmmo(1)
 
-		self:ShootEffects()	
-		self.Weapon:MuzzleFlash()	
-		self:EmitSound(Sound(self.Primary.Sound)) 
-		self.Owner:ViewPunch( Angle( rnda,rndb,rnda ) ) 
-		self.Weapon:SendWeaponAnim(ACT_VM_PRIMARYATTACK)
-		self.Owner:SetAnimation( PLAYER_ATTACK1 );
-		self:SetNextPrimaryFire( CurTime() + self.Primary.Delay )
+		self:ShootEffects()
+		self.Weapon:MuzzleFlash()
+		self:EmitSound(Sound(self.Primary.Sound))
+
+		if SERVER then
+			local recoilSettings
+
+			if self.Zoom == 1 then
+				recoilSettings = self.VanillaStyleRecoil_Scoped
+			else
+				recoilSettings = self.VanillaStyleRecoil
+			end
+
+			CETS.VanillaStyleRecoil.Apply(self, owner, recoilSettings)
+		end
+
+		self:SendWeaponAnim(ACT_VM_PRIMARYATTACK)
 	end
 end
 --------------------------------------------------------------------------------|
@@ -446,39 +506,37 @@ if CLIENT then
 		local dlight = DynamicLight(self:EntIndex())
 
 		if dlight then
-			dlight.pos = EyePos()
+			dlight.pos = self.Owner:GetPos()
 			dlight.r = 100
 			dlight.g = 255
 			dlight.b = 200
-			dlight.brightness = 0
-			dlight.Size = 2048
+			dlight.brightness = 1
+			dlight.Size = 1024
 			dlight.Decay = 0
 			dlight.DieTime = CurTime() + 0.1
 		end
 	end
 
-	function SWEP:CreateWeaponSelectionFonts(height)
-		local scale = (height*0.8)/64 --ScrH()/480
-		
-		surface.CreateFont("CETS_OICWfont_Glow", {
-			font = "CETS",
-			size = math.min(45*scale, 150), --165
-			weight = 500,
-			antialias = true,
-			additive = true,
-			blursize = 5*scale,
-			scanlines = 2*scale
-		})
+	local scale = (ScrH() * 0.8) / 480
+	local fontSize = math.Clamp(56 * scale, 4, 150)
 
-		surface.CreateFont("CETS_OICWfont", {
-			font = "CETS",
-			size = math.min(45*scale, 150), --150
-			weight = 500,
-			antialias = true,
-			additive = true
-		})
-		
-	end
+	surface.CreateFont("CETS_OICWfont_Glow", {
+		font = "CETS",
+		size = fontSize,
+		weight = 500,
+		antialias = true,
+		additive = true,
+		blursize = 5 * scale,
+		scanlines = 2 * scale
+	})
+
+	surface.CreateFont("CETS_OICWfont", {
+		font = "CETS",
+		size = fontSize,
+		weight = 500,
+		antialias = true,
+		additive = true
+	})
 
 	local function GetHUDColor()
 		local path = "resource/ClientScheme.res"
@@ -488,6 +546,7 @@ if CLIENT then
 		end
 
 		local contents = file.Read(path, "GAME")
+
 		if not contents then
 			return Color(255, 220, 0, 220)
 		end
@@ -501,26 +560,20 @@ if CLIENT then
 		return Color(tonumber(r), tonumber(g), tonumber(b), tonumber(a))
 	end
 
-	local prevScrH = nil
+	local hudColor = GetHUDColor()
+	local glowColor = Color(hudColor.r, hudColor.g, hudColor.b, 255)
+	local normalColor = Color(hudColor.r, hudColor.g, hudColor.b, hudColor.a)
 
-	SWEP.DrawWeaponSelection = function(self, x, y, w, h, alpha)
-		if h != prevScrH then
-			self:CreateWeaponSelectionFonts(h)
-			prevScrH = h
-		end
-			local hudColor = GetHUDColor()
-		
-			r = hudColor.r
-			g = hudColor.g
-			b = hudColor.b
-
-		local glowAlpha = 255
+	function SWEP:DrawWeaponSelection(x, y, w, h, alpha)
+		self.PrintName = "OICW"
 
 		local icon = "b"
 		local cx = x + w / 2
 		local cy = y + h / 2
 
-		draw.SimpleText(icon, "CETS_OICWfont_Glow", cx, cy, Color(r, g, b, glowAlpha), TEXT_ALIGN_CENTER, TEXT_ALIGN_CENTER)
-		draw.SimpleText(icon, "CETS_OICWfont", cx, cy, Color(r, g, b, alpha), TEXT_ALIGN_CENTER, TEXT_ALIGN_CENTER)
+		normalColor.a = alpha or 255
+
+		draw.SimpleText(icon, "CETS_OICWfont_Glow", cx, cy, glowColor, TEXT_ALIGN_CENTER, TEXT_ALIGN_CENTER)
+		draw.SimpleText(icon, "CETS_OICWfont", cx, cy, normalColor, TEXT_ALIGN_CENTER, TEXT_ALIGN_CENTER)
 	end
 end

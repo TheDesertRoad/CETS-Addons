@@ -183,6 +183,7 @@ local WeaponCrosshairs = {
 	weapon_rpg = "rocket",
 
 	weapon_crossbow = "crossbow",
+	weapon_vj_cets_xbow_ex = "crossbow",
 
 	weapon_vj_cets_hecusniper = "cross",
 

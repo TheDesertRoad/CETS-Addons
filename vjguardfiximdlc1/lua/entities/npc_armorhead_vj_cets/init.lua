@@ -151,7 +151,7 @@ function ENT:CustomOnTakeDamage_BeforeDamage(dmginfo,hitgroup)
 	effectdata:SetOrigin(dmginfo:GetDamagePosition())
 
 	if hitgroup == HITGROUP_GEAR && dmginfo:GetDamageType() then
-		dmginfo:ScaleDamage(0.1)
+		dmginfo:ScaleDamage(0.33)
 		VJ_EmitSound("npc/antlion/shell_impact1.wav")
 	end
 end

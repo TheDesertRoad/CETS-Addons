@@ -101,6 +101,7 @@ VJ.AddConVar("sk_crabsynth_charge_dmg", 60, FCVAR_ARCHIVE)
 VJ.AddConVar("npc_crabsynth_disable_charge", 0, FCVAR_ARCHIVE)
 
 VJ.AddConVar("sk_cets_advisor_dmg", 18, FCVAR_ARCHIVE)
+VJ.AddConVar("sk_cets_advisor_health", 1000, FCVAR_ARCHIVE)
 
 VJ.AddConVar("sk_cets_assault_synth_health", 180, FCVAR_ARCHIVE)
 VJ.AddConVar("sk_cets_assault_synth_dmg", 32, FCVAR_ARCHIVE)
@@ -128,6 +129,10 @@ VJ.AddConVar("sk_cets_synth_s_slash", 30, FCVAR_ARCHIVE)
 
 VJ.AddConVar("sk_cets_work_s_health", 50, FCVAR_ARCHIVE)
 
+VJ.AddConVar("sk_cets_trans_s_health", 65, FCVAR_ARCHIVE)
+
+VJ.AddConVar("sk_cets_hunt_s_health", 70, FCVAR_ARCHIVE)
+
 VJ.AddConVar("sk_cets_alien_support_s_health", 150, FCVAR_ARCHIVE)
 VJ.AddConVar("sk_cets_alien_support_s_slash", 30, FCVAR_ARCHIVE)
 
@@ -145,7 +150,7 @@ VJ.AddConVar("sk_cets_medic_s_kick", 8, FCVAR_ARCHIVE)
 
 VJ.AddConVar("sk_cets_metropolice_e_health", 70, FCVAR_ARCHIVE)
 
-VJ.AddConVar("sk_cets_engi_sentry_health", 250, FCVAR_ARCHIVE)
+VJ.AddConVar("sk_cets_engi_sentry_health", 125, FCVAR_ARCHIVE)
 
 VJ.AddConVar("npc_apc_cets_hacks", 0, FCVAR_ARCHIVE)
 

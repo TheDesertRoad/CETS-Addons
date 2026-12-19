@@ -1,6 +1,6 @@
 "UnlitGeneric"
 {
-	"$basetexture" "effects/gauss_beamcets1"
+	"$basetexture" "sprites/laserbeam"
 	"$additive" "1"
 	"$vertexalpha" "1"
 	"$vertexcolor" 1

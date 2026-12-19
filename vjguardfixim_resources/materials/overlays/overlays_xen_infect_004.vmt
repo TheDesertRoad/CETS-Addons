@@ -1,0 +1,7 @@
+"LightmappedGeneric"
+{
+	"$basetexture" "overlays/overlays_xen_infect_004"
+	"$translucent" 1
+	"$decal" 1
+	$vertexalpha 1
+}

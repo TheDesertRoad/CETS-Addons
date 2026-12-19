@@ -27,6 +27,7 @@ ENT.MeleeAttackDistance = 30 -- How close does it have to be until it attacks?
 ENT.MeleeAttackDamageDistance = 30 -- How far does the damage go?
 
 ENT.HasGrenadeAttack = true 
+ENT.NumGrenades = 3
 
 ENT.ItemDropsOnDeath_EntityList = {
 	"item_battery",
@@ -80,6 +81,8 @@ function ENT:Init()
 		self.YieldToAlliedPlayers = false
 		self.VJ_NPC_Class = {"CLASS_PLAYER_ALLY", "CLASS_COMBINE"}
 	end
+
+	self.GrenadesThrown = 0
 
 	self.wall = ents.Create("obj_vj_cets_generic_shit")
 	self.wall:SetModel("models/misc/cube025x075x025.mdl")

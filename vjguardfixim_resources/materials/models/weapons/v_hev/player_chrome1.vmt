@@ -1,6 +1,6 @@
 "VertexLitGeneric"
 {
-	"$baseTexture" "models\HEV\PLAYER_Chrome1"
+	"$baseTexture" "models\HEV\hd/PLAYER_Chrome1"
 	"$Nocull" 1
 	"$halflambert" "1"
 	"$phong" "1"

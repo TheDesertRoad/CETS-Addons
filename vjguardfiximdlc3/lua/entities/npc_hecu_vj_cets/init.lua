@@ -106,17 +106,6 @@ function ENT:Init()
 	self:SetSpawnEffect(true)
 	self:SetBodygroup( 1, math.random( 0, 3 ) )
 	self:SetBodygroup( 2, math.random( 0, 3 ) )
-	if game.GetGlobalState("gordon_precriminal") == 1 then 
-		self.Behavior = VJ_BEHAVIOR_NEUTRAL
-		self.IdleAlwaysWander = true
-		self.EnemyTouchDetection = true
-		self.BecomeEnemyToPlayer = true
-		self.AlliedWithPlayerAllies = true
-		self.CanReceiveOrders = false
-		self.FollowPlayer = false
-		self.YieldToAlliedPlayers = false
-		self.VJ_NPC_Class = {"CLASS_PLAYER_ALLY", "CLASS_COMBINE"}
-	end
 
 	self.BlackAmount = 0
 	local flags = self:GetSpawnFlags()

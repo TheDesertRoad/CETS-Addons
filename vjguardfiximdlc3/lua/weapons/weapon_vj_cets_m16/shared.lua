@@ -25,6 +25,31 @@ SWEP.AutoSwitchFrom = false
 SWEP.Weight = 7
 SWEP.ReplacementWeapon = false
 --------------------------------------------------------------------------------|
+SWEP.VanillaStyleRecoil = {
+	MaxVerticalKick = 2,
+	MaxHorizontalKick = 2,
+	HorizontalKickDivisor = 1,
+	SlideLimit = 6,
+
+	KickMinX = 0.5,
+	KickMinY = 0.4,
+	KickMinZ = 0.15,
+
+	PunchScale = 0.7,
+	Dampen = 1,
+	Scale = 1,
+
+	PitchLimit = 3,
+	YawLimit = 1,
+	RollLimit = 0.5,
+
+	GapMultiplier = 1.75,
+	MinResetGap = 0.15,
+
+	RandomYaw = true,
+	RandomRoll = true
+}
+--------------------------------------------------------------------------------|
 SWEP.Primary.Damage				= GetConVar("sk_plr_cets_dmg_m16"):GetInt() -- Damage
 SWEP.Primary.ClipSize			= GetConVar("sk_max_cets_m16"):GetInt() -- Max amount of bullets per clip
 SWEP.Primary.Delay				= 0.09 -- Time until it can shoot again
@@ -192,18 +217,16 @@ function SWEP:PrimaryAttack(UseAlt)
 		end
 		self.Owner:FireBullets( bullet );
 	end
-		local PlayerPos = self.Owner:GetShootPos()
-		local PlayerAim = self.Owner:GetAimVector()
- 
-		local rnda = self.Primary.Recoil * -1 
-		local rndb = self.Primary.Recoil * math.random(-1, 1) 
-
 		self:TakePrimaryAmmo(1) 
 
 		self:ShootEffects()	
 		self.Weapon:MuzzleFlash()	
 		self:EmitSound(Sound(self.Primary.Sound)) 
-		self.Owner:ViewPunch( Angle( rnda,rndb,rnda ) ) 
+
+		if SERVER then
+			CETS.VanillaStyleRecoil.Apply(self, owner)
+		end
+
 		self.Weapon:SendWeaponAnim(ACT_VM_PRIMARYATTACK)
 		self.Owner:SetAnimation( PLAYER_ATTACK1 );
 		self:SetNextPrimaryFire( CurTime() + self.Primary.Delay )
@@ -347,28 +370,26 @@ function SWEP:Reload()
 end
 ---------------------------------------------------------------------------------------------------------------------------------------------
 if CLIENT then
-	function SWEP:CreateWeaponSelectionFonts(height)
-		local scale = (height*0.8)/64 --ScrH()/480
-		
-		surface.CreateFont("CETS_M16font_Glow", {
-			font = "CETS",
-			size = math.min(27*scale, 150), --165
-			weight = 500,
-			antialias = true,
-			additive = true,
-			blursize = 5*scale,
-			scanlines = 2*scale
-		})
+	local scale = (ScrH() * 0.8) / 480
+	local fontSize = math.Clamp(34 * scale, 4, 150)
 
-		surface.CreateFont("CETS_M16font", {
-			font = "CETS",
-			size = math.min(28*scale, 150), --150
-			weight = 500,
-			antialias = true,
-			additive = true
-		})
-		
-	end
+	surface.CreateFont("CETS_M16font_Glow", {
+		font = "CETS",
+		size = fontSize,
+		weight = 500,
+		antialias = true,
+		additive = true,
+		blursize = 5 * scale,
+		scanlines = 2 * scale
+	})
+
+	surface.CreateFont("CETS_M16font", {
+		font = "CETS",
+		size = fontSize,
+		weight = 500,
+		antialias = true,
+		additive = true
+	})
 
 	local function GetHUDColor()
 		local path = "resource/ClientScheme.res"
@@ -378,6 +399,7 @@ if CLIENT then
 		end
 
 		local contents = file.Read(path, "GAME")
+
 		if not contents then
 			return Color(255, 220, 0, 220)
 		end
@@ -391,26 +413,20 @@ if CLIENT then
 		return Color(tonumber(r), tonumber(g), tonumber(b), tonumber(a))
 	end
 
-	local prevScrH = nil
+	local hudColor = GetHUDColor()
+	local glowColor = Color(hudColor.r, hudColor.g, hudColor.b, 255)
+	local normalColor = Color(hudColor.r, hudColor.g, hudColor.b, hudColor.a)
 
-	SWEP.DrawWeaponSelection = function(self, x, y, w, h, alpha)
-		if h != prevScrH then
-			self:CreateWeaponSelectionFonts(h)
-			prevScrH = h
-		end
-			local hudColor = GetHUDColor()
-		
-			r = hudColor.r
-			g = hudColor.g
-			b = hudColor.b
-
-		local glowAlpha = 255
+	function SWEP:DrawWeaponSelection(x, y, w, h, alpha)
+		self.PrintName = "M-16 RIFLE"
 
 		local icon = "r"
 		local cx = x + w / 2
 		local cy = y + h / 2
 
-		draw.SimpleText(icon, "CETS_M16font_Glow", cx, cy, Color(r, g, b, glowAlpha), TEXT_ALIGN_CENTER, TEXT_ALIGN_CENTER)
-		draw.SimpleText(icon, "CETS_M16font", cx, cy, Color(r, g, b, alpha), TEXT_ALIGN_CENTER, TEXT_ALIGN_CENTER)
+		normalColor.a = alpha or 255
+
+		draw.SimpleText(icon, "CETS_M16font_Glow", cx, cy, glowColor, TEXT_ALIGN_CENTER, TEXT_ALIGN_CENTER)
+		draw.SimpleText(icon, "CETS_M16font", cx, cy, normalColor, TEXT_ALIGN_CENTER, TEXT_ALIGN_CENTER)
 	end
 end

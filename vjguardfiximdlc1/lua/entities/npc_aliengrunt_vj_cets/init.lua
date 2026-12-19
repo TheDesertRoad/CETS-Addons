@@ -140,20 +140,56 @@ ENT.ChargeStepScanIncrement = 0.1
 function ENT:Init()
 	self:SetSpawnEffect(true)
 	self:SetCollisionBounds(Vector(10, 10, 85), Vector(-10, -10, 0))
- 
+
 	self.NextChargeTime = CurTime()
 	self:SetStepHeight(self.ChargeStepHeight)
- 
+
 	self.Bullseye = ents.Create("base_anim")
 	self.Bullseye:SetModel("models/hunter/blocks/cube1x1x025.mdl")
 	self.Bullseye:SetParent(self)
-	self.Bullseye:SetPos(self:GetPos() + self:GetForward()*100 + Vector(0,0,15))
+	self.Bullseye:SetPos(self:GetPos() + self:GetForward() * 100 + Vector(0, 0, 15))
 	self.Bullseye:Spawn()
 	self.Bullseye:SetNoDraw(true)
 	self.Bullseye:DrawShadow(false)
 	self.Bullseye:SetSolid(SOLID_NONE)
 	self.Bullseye.VJ_NPC_Class = self.VJ_NPC_Class
- 
+
+	local fwdAtt = self:LookupAttachment("forward")
+	local basePos = self:GetPos()
+	local baseAng = self:GetAngles()
+	local fwd = self:GetForward()
+	local right = self:GetRight()
+	local up = self:GetUp()
+
+	local wallParts = {
+		{ key = "wall",   mdl = "models/misc/cube025x075x025.mdl", f = 16, u = 66, r = -18, ang = Angle(0, 0, 0) },
+		{ key = "wall1",  mdl = "models/misc/cube025x075x025.mdl", f = 0,  u = 66, r = -18, ang = Angle(0, 0, 0) },
+		{ key = "wall2",  mdl = "models/misc/cube025x075x025.mdl", f = 4,  u = 72, r = -18, ang = Angle(0, 0, 0) },
+		{ key = "wall3",  mdl = "models/misc/cube025x05x025.mdl",  f = 12, u = 72, r = 10,  ang = Angle(0, 0, 90) },
+		{ key = "wall4",  mdl = "models/misc/cube025x05x025.mdl",  f = 12, u = 72, r = -20, ang = Angle(0, 0, 90) },
+		{ key = "headw1", mdl = "models/misc/cube025x025x025.mdl", f = 12, u = 86, r = 0,   ang = Angle(0, 0, 0) },
+	}
+
+	self.WallParts = {}
+
+	for _, part in ipairs(wallParts) do
+		local ent = ents.Create("obj_vj_cets_generic_shit")
+		if IsValid(ent) then
+			ent:SetModel(part.mdl)
+			ent:SetPos(basePos + fwd * part.f + up * part.u + right * part.r)
+			ent:SetAngles(baseAng + part.ang)
+			ent:SetOwner(self)
+			ent:SetNoDraw(true)
+			ent:SetParent(self, fwdAtt)
+			ent:SetCollisionGroup(COLLISION_GROUP_DEBRIS)
+			ent:Spawn()
+			ent:Activate()
+
+			self[part.key] = ent
+			self.WallParts[#self.WallParts + 1] = ent
+		end
+	end
+
 	self.BlackAmount = 0
 end
 ---------------------------------------------------------------------------------------------------------------------------------------------
@@ -382,6 +418,64 @@ function ENT:ChargeThink()
 		self:SetIdealYawAndUpdate( (self:GetEnemy():GetPos() - self:GetPos() ):Angle().y )
 	end
 
+	local propCheckInterval = 0.08
+
+	if !self.Charge_NextPropCheck then
+		self.Charge_NextPropCheck = 0
+	end
+
+	if CurTime() >= self.Charge_NextPropCheck then
+		self.Charge_NextPropCheck = CurTime() + propCheckInterval
+
+		local pos = self:GetPos()
+		local forward = self:GetForward()
+
+		local tr = util.TraceHull({
+			start = pos,
+			endpos = pos + forward * 100,
+			mins = Vector(-45, -45, 0),
+			maxs = Vector(45, 45, 100),
+			filter = self,
+			mask = MASK_SOLID
+		})
+
+		local prop = tr.Entity
+
+		if IsValid(prop) && prop:GetMoveType() == MOVETYPE_VPHYSICS then
+			local wasHeld = prop:IsPlayerHolding()
+
+			if wasHeld then
+				prop:ForcePlayerDrop()
+			end
+
+			local phys = prop:GetPhysicsObject()
+
+			if IsValid(phys) then
+				if wasHeld then
+					phys:EnableMotion(true)
+				end
+
+				phys:Wake()
+
+				local mass = math.max(phys:GetMass(), 1)
+				local pushDirection = (forward + Vector(0, 0, 0.15)):GetNormalized()
+				local pushStrength = math.Clamp(300000 / mass, 75, 1250)
+
+				phys:ApplyForceCenter(pushDirection * pushStrength * mass)
+
+				local damage = DamageInfo()
+				damage:SetAttacker(self)
+				damage:SetInflictor(self)
+				damage:SetDamage(math.Clamp(30000 / mass, 10, 250))
+				damage:SetDamageType(DMG_CRUSH)
+				damage:SetDamagePosition(tr.HitPos)
+				damage:SetDamageForce(pushDirection * pushStrength * mass)
+
+				prop:TakeDamageInfo(damage)
+			end
+		end
+	end
+
 	if !self.Charge_ApplyForceCountdownStarted && self:GetActivity() == ACT_SPECIAL_ATTACK1 then
 		self.Charge_ApplyForceCountdownStarted = true
 		timer.Simple(0.6, function() if IsValid(self) then
@@ -412,32 +506,146 @@ function ENT:ChargeThink()
 		self:VJ_ACT_PLAYACTIVITY("MGrunt_Charge_Crash", true, duration, true)
 	end
 
-	if self:IsOnGround() then
-		local tr = util.TraceHull({
-			start = self:GetPos(),
-			endpos = self:GetPos() + self:GetForward() * 28,
-			mins = self:OBBMins(),
-			maxs = self:OBBMaxs(),
-			filter = self,
-			mask = MASK_SOLID
-		})
+	local stepCheckInterval = 0.01
 
-		if tr.Hit then
-			if tr.HitNormal.z < 0.2 then
-				local stepHeight = 9
-				local stepTrace = util.TraceHull({
-					start = self:GetPos() + Vector(0,0,stepHeight),
-					endpos = self:GetPos() + Vector(0,0,stepHeight) + self:GetForward() * 28,
-					mins = self:OBBMins(),
-					maxs = self:OBBMaxs(),
+	local maxStepHeight = 32
+	local scanDistance = 98
+	local sampleSpacing = 8
+
+	local stepVelocity = 90
+	local maxStepVelocity = 190
+	local maxVelocityChange = 190
+
+	local slopeNormalThreshold = 0.92
+	local displacementNormalThreshold = 0.94
+
+	local minStepHeight = 3
+	local minDisplacementStepHeight = 4
+
+	if CurTime() >= (self.Charge_NextStepCheck or 0) then
+		self.Charge_NextStepCheck = CurTime() + stepCheckInterval
+
+		local pos = self:GetPos()
+		local forward = self:GetForward()
+		local right = self:GetRight()
+
+		local obbMins = self:OBBMins()
+		local obbMaxs = self:OBBMaxs()
+
+		local halfWidth = math.Clamp(math.max(math.abs(obbMins.y), math.abs(obbMaxs.y)) * 0.55, 12, 48)
+		local laneOffsets = {-halfWidth, 0, halfWidth}
+
+		local function GetMedian(values)
+			if #values == 0 then return nil end
+
+			table.sort(values)
+
+			local count = #values
+	
+			if count % 2 == 1 then
+				return values[math.ceil(count * 0.5)]
+			end
+
+			return (values[count / 2] + values[count / 2 + 1]) * 0.5
+		end
+
+		local samples = {}
+		local displacementDetected = false
+		local slopeDetected = false
+
+		for distance = 0, scanDistance, sampleSpacing do
+			local heights = {}
+			local normalValues = {}
+			local displacementHits = 0
+
+			for _, lateral in ipairs(laneOffsets) do
+				local samplePos = pos + forward * distance + right * lateral
+
+				local tr = util.TraceLine({
+					start = samplePos + Vector(0, 0, obbMaxs.z + maxStepHeight + 24),
+					endpos = samplePos + Vector(0, 0, obbMins.z - maxStepHeight - 32),
 					filter = self,
-					mask = MASK_SOLID
+					mask = MASK_SOLID_BRUSHONLY
 				})
 
-				if !stepTrace.Hit then
-					self:SetPos(self:GetPos() + Vector(0,0,stepHeight))
-					return
+				if tr.Hit && tr.HitNormal.z > 0.35 then
+					heights[#heights + 1] = tr.HitPos.z
+					normalValues[#normalValues + 1] = tr.HitNormal.z
+
+					if tr.HitTexture == "**displacement**" then
+						displacementHits = displacementHits + 1
+						displacementDetected = true
+					end
 				end
+			end
+
+			if #heights > 0 then
+				samples[#samples + 1] = {distance = distance, height = GetMedian(heights), normalZ = GetMedian(normalValues), displacement = displacementHits >= math.min(2, #heights), valid = true}
+			else
+				samples[#samples + 1] = {distance = distance, valid = false}
+			end
+		end
+
+		local detectedSteps = 0
+		local previousSample = nil
+
+		for i = 1, #samples do
+			local current = samples[i]
+
+			if !current.valid then
+				previousSample = nil
+			else
+				if previousSample then
+					local distanceDifference = current.distance - previousSample.distance
+					local heightDifference = current.height - previousSample.height
+
+					if heightDifference > 1 && distanceDifference > 0 then
+						local gradient = heightDifference / distanceDifference
+
+						local isDisplacement = current.displacement || previousSample.displacement
+						local normalThreshold = isDisplacement && displacementNormalThreshold or slopeNormalThreshold
+						local gradientThreshold = isDisplacement and 0.45 or 0.40
+						local minimumRise = isDisplacement && minDisplacementStepHeight or minStepHeight
+
+						local lowestNormal = math.min(current.normalZ, previousSample.normalZ)
+						local isSlope = lowestNormal < normalThreshold || gradient < gradientThreshold
+
+						if isSlope then
+							slopeDetected = true
+						end
+
+						if !isSlope && heightDifference >= minimumRise && heightDifference <= maxStepHeight then
+							local nextSample = samples[i + 1]
+							local treadContinues = nextSample && nextSample.valid && math.abs(nextSample.height - current.height) <= 5 && nextSample.normalZ >= 0.85
+							local largeStep = heightDifference >= 10
+
+							if treadContinues || largeStep then
+								detectedSteps = detectedSteps + 1
+							end
+						end
+					end
+				end
+
+				previousSample = current
+			end
+		end
+
+		self.Charge_StepDetected = detectedSteps > 0
+		self.Charge_SlopeDetected = slopeDetected
+		self.Charge_DisplacementDetected = displacementDetected
+		self.Charge_DetectedSteps = detectedSteps
+
+		if detectedSteps > 0 then
+			local velocity = self:GetVelocity()
+			local multiplier = 1.4 ^ math.min(detectedSteps - 1, 3)
+
+			local targetVelocity = math.min(stepVelocity * multiplier, maxStepVelocity)
+			local velocityDifference = targetVelocity - velocity.z
+
+			if velocityDifference > 0 then
+				local velocityIncrease = math.min(velocityDifference, maxVelocityChange)
+
+				self:SetVelocity(Vector(0, 0, velocityIncrease))
 			end
 		end
 	end
@@ -459,6 +667,8 @@ function ENT:ChargeThink()
 		if normal.z > 0.25 then
 			return
 		end
+
+		util.ScreenShake(self:GetPos(), 8, 200, 2, 512)
 
 		self:EmitSound("npc/alien_grunt/ag_charger_smash_0" .. math.random(1, 3) .. ".wav", 90, math.random(90,110))
 		ParticleEffect("gonarch_footstep_4", self:GetPos() + self:GetUp() * 30, Angle(0,0,0))

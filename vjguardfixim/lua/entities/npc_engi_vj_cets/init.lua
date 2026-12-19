@@ -17,6 +17,7 @@ ENT.AnimTbl_GrenadeAttack = {"grenthrow"}
 ENT.GrenadeAttackAttachment = "anim_attachment_LH"
 ENT.TimeUntilGrenadeIsReleased = 0.82 -- Time until the grenade is released
 ENT.GrenadeAttackEntity = "npc_grenade_frag" -- The entity that the SNPC throws | Half Life 2 Grenade: "npc_grenade_frag"
+ENT.NumGrenades = 3
 
 ENT.AnimTbl_Medic_GiveHealth = {"harassfront1"} -- Animations is plays when giving health to an ally
 ENT.Medic_TimeUntilHeal = 0.5 -- Time until the ally receives health | Set to false to let the base decide the time
@@ -38,6 +39,7 @@ ENT.Combine_NextTurretCheckT = 0
 function ENT:Init()
 	self:SetSpawnEffect(true)
 	self:Give("weapon_vj_cets_spas12")
+	self.GrenadesThrown = 0
 end
 ---------------------------------------------------------------------------------------------------------------------------------------------
 function ENT:Combine_DeployTurret()

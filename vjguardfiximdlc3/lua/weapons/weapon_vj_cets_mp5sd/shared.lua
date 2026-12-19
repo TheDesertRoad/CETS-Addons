@@ -25,6 +25,31 @@ SWEP.AutoSwitchFrom = false
 SWEP.Weight = 7
 SWEP.ReplacementWeapon = false
 --------------------------------------------------------------------------------|
+SWEP.VanillaStyleRecoil = {
+	MaxVerticalKick = 1,
+	MaxHorizontalKick = 1,
+	HorizontalKickDivisor = 1,
+	SlideLimit = 4,
+
+	KickMinX = 0.5,
+	KickMinY = 0.4,
+	KickMinZ = 0.15,
+
+	PunchScale = 0.5,
+	Dampen = 1,
+	Scale = 1,
+
+	PitchLimit = 3,
+	YawLimit = 1,
+	RollLimit = 0.5,
+
+	GapMultiplier = 1.75,
+	MinResetGap = 0.15,
+
+	RandomYaw = true,
+	RandomRoll = true
+}
+--------------------------------------------------------------------------------|
 SWEP.Primary.Damage				= GetConVar("sk_plr_cets_dmg_mp5sd"):GetInt() -- Damage
 SWEP.Primary.ClipSize			= GetConVar("sk_max_cets_mp5sd"):GetInt() -- Max amount of bullets per clip
 SWEP.Primary.Delay				= 0.09 -- Time until it can shoot again
@@ -136,9 +161,9 @@ function SWEP:PrimaryAttack(UseAlt)
 		bullet.Dir = (aimPos - spawnPos):GetNormal() //Gets where you're aiming
 		local spread = 0.15 or self.NPC_CustomSpread
 		bullet.Spread = Vector(spread, spread, 0)
-                //The above, sets how far the bullets spread from each other. 
+				//The above, sets how far the bullets spread from each other. 
 		bullet.Tracer = self.Primary.Tracer
-		bullet.TracerName       = self.Primary.TracerType
+		bullet.TracerName	   = self.Primary.TracerType
 		bullet.Force = self.Primary.Force 
 		local damage = self.Primary.Damage
 
@@ -191,7 +216,7 @@ function SWEP:PrimaryAttack(UseAlt)
 		bullet.Src = self.Owner:GetShootPos() //Gets where the bullet comes from
 		bullet.Dir = self.Owner:GetAimVector() //Gets where you're aiming
 		bullet.Spread = Vector( 0.2 * 0.2 , 0.2 * 0.2, 0)
-                //The above, sets how far the bullets spread from each other. 
+				//The above, sets how far the bullets spread from each other. 
 		bullet.Tracer = 1
 		bullet.Force = self.Primary.Force 
 		bullet.Damage = self.Primary.Damage 
@@ -201,21 +226,18 @@ function SWEP:PrimaryAttack(UseAlt)
 		end
 		self.Owner:FireBullets( bullet );
 	end
-		local PlayerPos = self.Owner:GetShootPos()
-		local PlayerAim = self.Owner:GetAimVector()
- 
-		local rnda = self.Primary.Recoil * -1 
-		local rndb = self.Primary.Recoil * math.random(-1, 1) 
-
 		self:TakePrimaryAmmo(1) 
 
 		self:ShootEffects()	
 		self.Weapon:MuzzleFlash()	
 		self:EmitSound(Sound(self.Primary.Sound)) 
-		self.Owner:ViewPunch( Angle( rnda,rndb,rnda ) ) 
 		self.Weapon:SendWeaponAnim(ACT_VM_PRIMARYATTACK)
 		self.Owner:SetAnimation( PLAYER_ATTACK1 );
 		self:SetNextPrimaryFire( CurTime() + self.Primary.Delay )
+
+		if SERVER then
+			CETS.VanillaStyleRecoil.Apply(self, owner)
+		end
 	end
 
 	local ang = self:GetOwner():EyeAngles()
@@ -355,29 +377,37 @@ function SWEP:Reload()
 	end
 end
 ---------------------------------------------------------------------------------------------------------------------------------------------
+SWEP.ViewModelOffset = Vector(2, 2, 0)
+---------------------------------------------------------------------------------------------------------------------------------------------
 if CLIENT then
-	function SWEP:CreateWeaponSelectionFonts(height)
-		local scale = (height*0.8)/64 --ScrH()/480
-		
-		surface.CreateFont("CETS_MP5SDfont_Glow", {
-			font = "CETS",
-			size = math.min(42*scale, 150), --165
-			weight = 500,
-			antialias = true,
-			additive = true,
-			blursize = 5*scale,
-			scanlines = 2*scale
-		})
+	function SWEP:GetViewModelPosition(EyePos, EyeAng)
+		local offset = self.ViewModelOffset
 
-		surface.CreateFont("CETS_MP5SDfont", {
-			font = "CETS",
-			size = math.min(42*scale, 150), --150
-			weight = 500,
-			antialias = true,
-			additive = true
-		})
-		
+		EyePos = EyePos + EyeAng:Right() * offset.x + EyeAng:Forward() * offset.y + EyeAng:Up() * offset.z
+
+		return EyePos, EyeAng
 	end
+
+	local scale = (ScrH() * 0.8) / 480
+	local fontSize = math.Clamp(50 * scale, 4, 150)
+
+	surface.CreateFont("CETS_MP5SDfont_Glow", {
+		font = "CETS",
+		size = fontSize,
+		weight = 500,
+		antialias = true,
+		additive = true,
+		blursize = 5 * scale,
+		scanlines = 2 * scale
+	})
+
+	surface.CreateFont("CETS_MP5SDfont", {
+		font = "CETS",
+		size = fontSize,
+		weight = 500,
+		antialias = true,
+		additive = true
+	})
 
 	local function GetHUDColor()
 		local path = "resource/ClientScheme.res"
@@ -387,6 +417,7 @@ if CLIENT then
 		end
 
 		local contents = file.Read(path, "GAME")
+
 		if not contents then
 			return Color(255, 220, 0, 220)
 		end
@@ -400,26 +431,20 @@ if CLIENT then
 		return Color(tonumber(r), tonumber(g), tonumber(b), tonumber(a))
 	end
 
-	local prevScrH = nil
+	local hudColor = GetHUDColor()
+	local glowColor = Color(hudColor.r, hudColor.g, hudColor.b, 255)
+	local normalColor = Color(hudColor.r, hudColor.g, hudColor.b, hudColor.a)
 
-	SWEP.DrawWeaponSelection = function(self, x, y, w, h, alpha)
-		if h != prevScrH then
-			self:CreateWeaponSelectionFonts(h)
-			prevScrH = h
-		end
-			local hudColor = GetHUDColor()
-		
-			r = hudColor.r
-			g = hudColor.g
-			b = hudColor.b
-
-		local glowAlpha = 255
+	function SWEP:DrawWeaponSelection(x, y, w, h, alpha)
+		self.PrintName = "MP5SD"
 
 		local icon = "n"
 		local cx = x + w / 2
 		local cy = y + h / 2
 
-		draw.SimpleText(icon, "CETS_MP5SDfont_Glow", cx, cy, Color(r, g, b, glowAlpha), TEXT_ALIGN_CENTER, TEXT_ALIGN_CENTER)
-		draw.SimpleText(icon, "CETS_MP5SDfont", cx, cy, Color(r, g, b, alpha), TEXT_ALIGN_CENTER, TEXT_ALIGN_CENTER)
+		normalColor.a = alpha or 255
+
+		draw.SimpleText(icon, "CETS_MP5SDfont_Glow", cx, cy, glowColor, TEXT_ALIGN_CENTER, TEXT_ALIGN_CENTER)
+		draw.SimpleText(icon, "CETS_MP5SDfont", cx, cy, normalColor, TEXT_ALIGN_CENTER, TEXT_ALIGN_CENTER)
 	end
 end

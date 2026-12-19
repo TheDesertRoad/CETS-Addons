@@ -2,7 +2,6 @@
 {
 	"$basetexture" "models/hl2_suppressor/supphead_nov"
 	"$bumpmap" "models/hl2_suppressor/supphead_n"
-	"$basealphaenvmapmask" 1
 	"$model" 1
 	"$phong" 1
 	"$phongboost" "0.8"

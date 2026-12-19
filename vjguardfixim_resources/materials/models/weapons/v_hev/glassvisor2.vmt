@@ -1,6 +1,6 @@
 "Vertexlitgeneric_DX6"
 {
-	"$envmap" "models\HEV/glassvisor"
+	"$envmap" "models/HEV/hd/glassvisor"
 	"$envmapsphere"			1
 	"$envmapmode" 1
 

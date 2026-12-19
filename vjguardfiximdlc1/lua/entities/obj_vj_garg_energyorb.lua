@@ -20,7 +20,7 @@ ENT.RadiusDamageUseRealisticRadius = true
 ENT.RadiusDamageType = DMG_SHOCK
 ENT.DoesDirectDamage = true
 ENT.DirectDamage = 128
-ENT.DirectDamageType = DMG_DISSOLVE
+ENT.DirectDamageType = DMG_SHOCK
 ENT.CollisionDecal = "Scorch"
 ENT.SoundTbl_OnCollide = {"npc/alien_controller/energyorb_exp.wav", "npc/alien_controller/energyorb_exp2.wav", "npc/alien_controller/energyorb_exp3.wav"}
 ENT.SoundTbl_Idle = "npc/alien_controller/energyorb_loop.wav"
@@ -93,4 +93,67 @@ end
 function ENT:DeathEffects(data,phys)
 	self:StopSound("hl1/weapons/mine_charge.wav")
 	effects.BeamRingPoint(self:GetPos() +Vector(0, 0, 5), 0.4, 2, 255, 32, 3, Color(255, 128, 128, 128))
+end
+---------------------------------------------------------------------------------------------------------------------------------------------
+function ENT:OnCollision(data, phys)
+	local owner = self:GetOwner()
+	local hitPos = data.HitPos or self:GetPos()
+	local radius = 32
+
+	if !CETS_DissolveEntity then return false end
+
+	local entities = ents.FindInSphere(hitPos, radius)
+
+	for _, ent in ipairs(entities) do
+		if !IsValid(ent) || ent == self || ent == owner then continue end
+		if ent:GetClass() == "npc_voltigore_baby_vj_cets" then continue end
+
+		local mins = ent:OBBMins()
+		local maxs = ent:OBBMaxs()
+		local size = maxs - mins
+		local maxDimension = math.max(size.x, size.y, size.z)
+		local isSmallMedium = maxDimension <= 80
+
+		local isPhysicsProp = ent:GetMoveType() == MOVETYPE_VPHYSICS && IsValid(ent:GetPhysicsObject())
+
+		local isNPC = ent:IsNPC()
+	   	local isPlayer = ent:IsPlayer()
+		local shouldDissolve = false
+
+		if isPhysicsProp && isSmallMedium then
+			shouldDissolve = true
+		elseif isNPC or isPlayer && isSmallMedium then
+			local health = ent:Health()
+			local maxHealth = ent:GetMaxHealth()
+
+			if maxHealth > 0 && health > 0 && health <= maxHealth * 0.5 then
+				shouldDissolve = true
+			end
+		end
+
+		if shouldDissolve then
+			CETS_DissolveEntity(ent, CETS_DISSOLVE_NORMAL, {
+				sparkAmount = 32,
+				glowAmount = 16,
+
+				coreSparkAmount = 64,
+				coreGlowAmount = 32,
+
+				sparkMaterial = "sprites/gargantua/gargeye_white",
+				glowMaterial = "sprites/gargantua/gargeye",
+				teslaGlowMaterial = "effects/blueflare1",
+				teslaBeamMaterial = "sprites/tp_beam001",
+
+				magnitude = 122,
+				remove = true,
+
+				sound = "hl1/pspawn.wav",
+				soundLevel = 70,
+				soundPitch = 90,
+				soundVolume = 1
+			})
+		end
+	end
+
+	return false
 end

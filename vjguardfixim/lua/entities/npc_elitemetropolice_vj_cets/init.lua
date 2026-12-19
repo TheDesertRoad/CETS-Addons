@@ -1045,7 +1045,7 @@ function ENT:OnDeath(dmginfo, hit_gr, rag)
 
 	self:SetBodygroup(1, 0)
 
-	if math.random(1, 2) == 1 then
+	if math.random(1, 1) == 1 then
 		timer.Simple(3, function()
 			PlayDeathRadio(myPos)
 		end)

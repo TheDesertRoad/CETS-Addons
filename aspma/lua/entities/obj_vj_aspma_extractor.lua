@@ -61,6 +61,9 @@ function ENT:OnDestroy()
 	for i = 1,self.FireCount do
 		self.FireThrows = ents.Create("npc_fire_throw_vj_cets")
 		self.FireThrows:SetPos(self:GetPos() + Vector(math.random(-86, 86), math.random(-86, 86), 0))
+		self.BurnTime = 12
+		self.AliveTimeMin = 8
+		self.AliveTimeMax = 24
 		self.FireThrows:Spawn()
 		self.FireThrows:Activate() 
 		self.FireThrows:SetOwner(self)

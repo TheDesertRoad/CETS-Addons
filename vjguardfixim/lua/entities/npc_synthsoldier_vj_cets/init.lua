@@ -43,6 +43,7 @@ ENT.AnimTbl_GrenadeAttack = {"grenthrow"}
 ENT.GrenadeAttackAttachment = "anim_attachment_LH"
 ENT.GrenadeAttackEntity = "obj_vj_cets_extractor_sonic" -- The entity that the SNPC throws | Half Life 2 Grenade: "npc_grenade_frag"
 ENT.ThrowGrenadeChance = 2 -- Chance that it will throw the grenade | Set to 1 to throw all the time
+ENT.NumGrenades = 4
 
 ENT.FootStepTimeRun = 0.3
 ENT.FootStepTimeWalk = 0.5
@@ -134,6 +135,7 @@ ENT.NextDance = 0
 function ENT:Init()
 	self:SetSpawnEffect(true)
 	self:Give("weapon_vj_cets_comb_spear")
+	self.GrenadesThrown = 0
 end
 ---------------------------------------------------------------------------------------------------------------------------------------------
 function ENT:Controller_IntMsg(ply, controlEnt)

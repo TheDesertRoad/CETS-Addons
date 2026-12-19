@@ -46,6 +46,7 @@ ENT.HasGrenadeAttack = true
 ENT.AnimTbl_GrenadeAttack = {"grenthrow"}
 ENT.GrenadeAttackAttachment = "anim_attachment_LH"
 ENT.GrenadeAttackEntity = "obj_vj_cets_extractor_heal"
+ENT.NumGrenades = 12
 
 ENT.ThrowGrenadeChance = 1
 ENT.GrenadeAttackDistance = 800
@@ -285,6 +286,7 @@ ENT.NextDance = 0
 function ENT:Init()
 	self:SetSpawnEffect(true)
 	self:Give("weapon_vj_cets_psmg")
+	self.GrenadesThrown = 0
 end
 ---------------------------------------------------------------------------------------------------------------------------------------------
 function ENT:Controller_IntMsg(ply, controlEnt)

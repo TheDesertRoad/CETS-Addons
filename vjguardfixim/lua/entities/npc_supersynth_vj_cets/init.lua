@@ -51,7 +51,7 @@ ENT.BulletSpread = 0.1
 
 ENT.HasRangeAttack = true
 ENT.RangeUseAttachmentForPos = true
-ENT.NextRangeAttackTime = 5
+ENT.NextRangeAttackTime = math.random(6, 24)
 ENT.TimeUntilRangeAttackProjectileRelease = 0.3
 ENT.RangeDistance = 1024
 ENT.RangeToMeleeDistance = 500
@@ -61,11 +61,11 @@ ENT.DisableDefaultRangeAttackCode = true
 
 ENT.HasGrenadeAttack = true
 ENT.GrenadeAttackDistance = 2048
-ENT.GrenadeAttackCooldown = 6
+ENT.GrenadeAttackCooldown = math.random(4, 12)
 ENT.GrenadeAttackDamage = 100
 ENT.GrenadeAttackRadius = 200
 
-ENT.GrenadeEntity = "obj_vj_cguard_extractor" -- Change this to your custom entity class
+ENT.GrenadeEntity = "obj_vj_rocket_apc_but_laser_that_follows" -- Change this to your custom entity class
 ENT.GrenadeAttachment = 4
 ENT.GrenadeThrowForce = 1500
 ENT.GrenadeThrowUp = 256
@@ -229,12 +229,12 @@ function ENT:GrenadeAttack(target)
 	local throwTime = 1
 
 	timer.Simple(throwTime, function()
-		if not IsValid(self) then return end
-		if not IsValid(target) then return end
+		if !IsValid(self) then return end
+		if !IsValid(target) then return end
 
 		local attachment = self:GetAttachment(self.GrenadeAttachment)
 
-		if not attachment then
+		if !attachment then
 			self.GrenadeAttacking = false
 			return
 		end
@@ -244,7 +244,7 @@ function ENT:GrenadeAttack(target)
 
 		local grenade = ents.Create(self.GrenadeEntity)
 
-		if not IsValid(grenade) then
+		if !IsValid(grenade) then
 			self.GrenadeAttacking = false
 			return
 		end
@@ -252,25 +252,69 @@ function ENT:GrenadeAttack(target)
 		grenade:SetPos(spawnPos)
 		grenade:SetAngles(spawnAng)
 		grenade:SetOwner(self)
+
 		grenade.Attacker = self
 		grenade.Target = target
+		grenade.Speed = 450
+
 		grenade.Damage = self.GrenadeAttackDamage
 		grenade.DamageRadius = self.GrenadeAttackRadius
+
 		grenade:Spawn()
 		grenade:Activate()
 
-		local targetPos = target:GetPos() + target:OBBCenter()
-		local direction = (targetPos - spawnPos):GetNormalized()
 		local phys = grenade:GetPhysicsObject()
 
 		if IsValid(phys) then
+			local targetPos = target:GetPos() + target:OBBCenter()
+			local direction = (targetPos - grenade:GetPos()):GetNormalized()
+
 			phys:Wake()
-			phys:SetVelocity(direction * self.GrenadeThrowForce + Vector(0, 0, self.GrenadeThrowUp))
-			phys:AddAngleVelocity(VectorRand() * 300)
+			phys:SetVelocity(direction * grenade.Speed)
 		end
 
-		self:EmitSound("npc/assault/assault_cannon.wav", 100, math.random(90, 110))
+		local twistTimer = "GrenadeTwist_" .. grenade:EntIndex()
+		local twistAngle = 0
 
+		timer.Create(twistTimer, 0.03, 0, function()
+			if !IsValid(grenade) || !IsValid(target) then
+				timer.Remove(twistTimer)
+				return
+			end
+
+			local phys = grenade:GetPhysicsObject()
+			if !IsValid(phys) then return end
+
+			local targetPos = target:GetPos() + target:OBBCenter()
+			local toTarget = (targetPos - grenade:GetPos()):GetNormalized()
+			local distance = grenade:GetPos():Distance(targetPos)
+
+			if distance < 100 then
+				timer.Remove(twistTimer)
+				return
+			end
+
+			local intensity = 1 - math.Clamp(distance / 12000, 0, 1)
+			local radius = 2 + intensity * 10
+			local angularSpeed = 1 + intensity * 12
+
+			twistAngle = twistAngle + angularSpeed * 0.02
+
+			local reference = Vector(0, 0, 1)
+
+			if math.abs(toTarget:Dot(reference)) > 0.95 then
+				reference = Vector(0, 1, 0)
+			end
+
+			local right = toTarget:Cross(reference):GetNormalized()
+			local up = right:Cross(toTarget):GetNormalized()
+			local circularDirection = right * math.cos(twistAngle) + up * math.sin(twistAngle)
+			local velocity = toTarget * grenade.Speed + circularDirection * (radius * angularSpeed)
+
+			phys:SetVelocity(velocity)
+		end)
+
+		self:EmitSound("npc/assault/assault_cannon.wav", 100, math.random(90, 110))
 		self:DeleteOnRemove(grenade)
 	end)
 
@@ -307,6 +351,12 @@ function ENT:CustomRangeAttackCode()
 	expLight:Fire("TurnOn", "", 0)
 	timer.Simple(0.1,function() if IsValid(expLight) then expLight:Remove() end end)
 	self:DeleteOnRemove(expLight)
+
+	local ef = EffectData()
+	ef:SetEntity(self)
+	ef:SetAttachment(1)
+
+        util.Effect("GunshipMuzzleFlash", ef)
 
 	ParticleEffect("ar2_muzzleflash_cets",bullet_source,self:GetAttachment(3).Ang)
 	ParticleEffect("assassin_projectile_explosion_2i",bullet_source,self:GetAttachment(3).Ang)
@@ -399,11 +449,11 @@ function ENT:DispellAttack()
 
 		util.VJ_SphereDamage(self, self, Dispellpos, radius, self.DispellAttackDamage, bit.bor(DMG_DISSOLVE, DMG_SHOCK, DMG_BLAST), true, true, false, false)
 
-		util.ScreenShake(Dispellpos, 16, 400, 1, self.MaxDispellDist * 4)
+		util.ScreenShake(Dispellpos, 48, 800, 2, self.MaxDispellDist * 4)
 
 		self:EmitSound("hl1/debris/beamstart5.wav", 100, math.random(90, 110))
 		self:EmitSound("weapons/mortar/mortar_explode" .. math.random(1, 3) .. ".wav", 100, math.random(90, 110))
-
+		self:EmitSound("phx/explode0" .. math.random(1, 6) .. ".wav", 100, math.random(100, 110))
 		local effectdata = EffectData()
 		effectdata:SetOrigin(Dispellpos)
 		effectdata:SetNormal(self:GetUp())
@@ -428,13 +478,13 @@ function ENT:DispellAttack()
 
 		if IsValid(expLight) then
 			expLight:SetKeyValue("brightness", "4")
-			expLight:SetKeyValue("distance", tostring(self.MaxDispellDist * 2))
-			expLight:Fire("Color", "0 75 255")
+			expLight:SetKeyValue("distance", tostring(self.MaxDispellDist * 4))
+			expLight:Fire("Color", "101, 74, 237")
 			expLight:SetPos(Dispellpos)
 			expLight:Spawn()
 			expLight:Fire("TurnOn", "", 0)
 
-			timer.Simple(0.1, function()
+			timer.Simple(0.5, function()
 				if IsValid(expLight) then
 					expLight:Remove()
 				end
@@ -455,8 +505,8 @@ function ENT:DispellAttack()
 			effectdata:SetOrigin(teslaPos)
 			effectdata:SetStart(Dispellpos)
 			effectdata:SetMagnitude(8)
-			effectdata:SetScale(12)
-			effectdata:SetRadius(8)
+			effectdata:SetScale(123)
+			effectdata:SetRadius(823)
 
 			util.Effect("TeslaHitBoxes", effectdata, true, true)
 		end
@@ -465,14 +515,13 @@ function ENT:DispellAttack()
 
 		for _, fent in ipairs(player.GetAll()) do
 			if IsValid(self:GetEnemy()) && fent:IsPlayer() && self:Visible(fent) && self:GetPos():Distance(fent:GetPos()) <= self.MaxDispellDist * 2 then
-				fent:ScreenFade(SCREENFADE.IN, Color(138, 196, 245, 128), 1, 1)
+				fent:ScreenFade(SCREENFADE.IN, Color(184, 83, 255, 32), 1, 1)
 			end
 		end
 
-		effects.BeamRingPoint(Dispellpos, 0.6, 0, self.MaxDispellDist * 2, 64, 8, Color(0, 75, 255))
+		effects.BeamRingPoint(Dispellpos, 1, 0, self.MaxDispellDist * 2, 64, 12, Color(184, 83, 255))
 
 		ParticleEffect("aurora_shockwave_bigg", Dispellpos, Angle(0, 0, 0))
-		ParticleEffect("cguard_fire", Dispellpos, Angle(0, 0, 0))
 		ParticleEffect("assassin_projectile_explosion_2i_bigg", Dispellpos, Angle(0, 0, 0))
 		ParticleEffect("assassin_projectile_explosion_2b_bigg", Dispellpos, Angle(0, 0, 0))
 	end)

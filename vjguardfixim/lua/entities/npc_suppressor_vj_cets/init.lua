@@ -15,6 +15,7 @@ ENT.Weapon_RetreatDistance = 30
 ENT.AnimTbl_GrenadeAttack = {"grenthrow"}
 ENT.GrenadeAttackAttachment = "anim_attachment_LH"
 ENT.TimeUntilGrenadeIsReleased = 0.82 -- Time until the grenade is released
+ENT.NumGrenades = 5
 
 ENT.AnimTbl_Medic_GiveHealth = {"harassfront1"} -- Animations is plays when giving health to an ally
 ENT.Medic_TimeUntilHeal = 0.5 -- Time until the ally receives health | Set to false to let the base decide the time
@@ -58,6 +59,7 @@ local DefaultSoundTbl_MedicAfterHeal = {"items/smallmedkit1.wav"}
 function ENT:Init()
 	self:SetSpawnEffect(true)
 	self:Give("weapon_vj_cets_supp_hmg")
+	self.GrenadesThrown = 0
 
 	self.wall = ents.Create("obj_vj_cets_generic_shit")
 	self.wall:SetModel("models/misc/cube025x075x025.mdl")

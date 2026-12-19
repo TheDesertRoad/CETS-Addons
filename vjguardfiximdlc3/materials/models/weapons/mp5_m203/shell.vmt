@@ -1,6 +1,11 @@
 VertexLitGeneric
 {
 	"$basetexture"	"models\weapons\mp5_m203\shell"
-	"$envmap" "env_cubemap"
-	"$envmaptint" "[ .16 .16 .16]"
+	"$bumpmap"	"models\weapons\mp5_m203\shell_n"
+
+	"$phong" "1"
+	"$phongboost" "3"
+	"$phongexponent" 16
+	"$phongalbedotint" "1"								
+	"$phongfresnelranges"	"[.1 5 1]"
 }

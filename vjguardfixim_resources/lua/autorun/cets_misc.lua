@@ -37,68 +37,78 @@ if SERVER then
 ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 	concommand.Add("cets_remove_longjump", function(ply)
 		if not IsValid(ply) or not ply:IsPlayer() then return end
+
 		ply:SetNWBool("HasLongJump", false)
+
 		ply.jumpmodule_can_use = nil
-		ply.jumpmodule_keypress = nil
-		ply.LongJumpBattery = nil
-		ply.LongJumpRecharge = nil
+		ply.CETS_LongJumpKeyPress = nil
+		ply.CETS_LongJumpBoost = nil
 	end)
 
 	local function CETS_DoJump(ply)
-
 		if not ply.jumpmodule_can_use then return end
 
 		local vel = ply:GetVelocity()
-		vel.x = math.Clamp(vel.x, -500, 500)
-		vel.y = math.Clamp(vel.y, -500, 500)
-		vel.z = math.Clamp(vel.z, 470, 270)
+		local boost = Vector(math.Clamp(vel.x, -420, 420), math.Clamp(vel.y, -420, 420), math.Clamp(vel.z, 128, 128))
 
-		ply.CETS_LongJumpBoost = vel
+		ply.CETS_LongJumpBoost = boost
 
-		ply:SetVelocity(vel)
+		ply:SetVelocity(boost)
 		ply.jumpmodule_can_use = false
+		ply.CETS_LongJumpKeyPress = nil
 
-		ply:EmitSound("hl1/ctf/pow_big_jump.wav", 70, math.random(100,110))
+		ply:EmitSound("hl1/ctf/pow_big_jump.wav", 70, math.random(100, 110))
 	end
 
-	local played_sound
-
 	hook.Add("KeyPress", "CETS_LongJumpUpgrade", function(ply, key)
-
 		if not ply:GetNWBool("HasLongJump", false) then return end
 		if ply:GetMoveType() ~= MOVETYPE_WALK then return end
 
-		if ply:Crouching() and key == IN_JUMP then
-			local longjump = ply.jumpmod_keypress and CurTime() - ply.jumpmod_keypress < 0.4 and not ply:OnGround()
+		if ply:OnGround() and ply.jumpmodule_can_use == nil then
+			ply.jumpmodule_can_use = true
+		end
 
-			if longjump then
+		if key == IN_JUMP and ply:KeyDown(IN_DUCK) then
+			local lastPress = ply.CETS_LongJumpKeyPress
+
+			if lastPress && CurTime() - lastPress <= 0.4 && not ply:OnGround() then
 				CETS_DoJump(ply)
 			else
-				ply.jumpmod_keypress = CurTime()
+				ply.CETS_LongJumpKeyPress = CurTime()
 			end
 		end
 
-		if SERVER and key == IN_BACK and not ply.jumpmodule_can_use and not played_sound and ply.CETS_LongJumpBoost then
+		if key == IN_BACK and ply.CETS_LongJumpBoost then
 			ply:SetVelocity(-ply.CETS_LongJumpBoost)
 			ply.CETS_LongJumpBoost = nil
 
-			played_sound = true
 			ply:EmitSound("hl1/fvox/buzz.wav", 100, 100)
 		end
 	end)
 
-	hook.Add("OnPlayerHitGround", "CETS_LongJumpUpgrade", function(ply, water, float, speed)
-		if not ply:GetNWBool("HasLongJump", false) then return end
-		if water then return end
+	hook.Add("Think", "CETS_LongJumpRecharge", function()
+		for _, ply in ipairs(player.GetAll()) do
+			if not ply:GetNWBool("HasLongJump", false) then
+				continue
+			end
 
-		ply.jumpmodule_can_use = true
-		played_sound = nil
+			if not ply:Alive() then
+				continue
+			end
+
+			if ply:OnGround() then
+				ply.jumpmodule_can_use = true
+				ply.CETS_LongJumpBoost = nil
+			end
+		end
 	end)
 
 	hook.Add("PlayerDeath", "CETS_LongJumpRemove", function(ply)
 		ply:SetNWBool("HasLongJump", false)
+
 		ply.jumpmodule_can_use = nil
-		ply.jumpmod_keypress = nil
+		ply.CETS_LongJumpKeyPress = nil
+		ply.CETS_LongJumpBoost = nil
 	end)
 ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 //KNEEGGER
@@ -137,7 +147,7 @@ if SERVER then
 		if not ply:GetNWBool("HasFallDampener", false) then return end
 		if inWater then return true end
 
-		if speed >= 360 then
+		if speed >= 512 then
 			ply:EmitSound(FootstepSounds[math.random(#FootstepSounds)], 70, math.random(95, 105))
 		end
 	end)

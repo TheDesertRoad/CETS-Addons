@@ -124,7 +124,7 @@ VJ.AddConVar("sk_cets_tentacle_health", 4000, FCVAR_ARCHIVE)
 
 VJ.AddConVar("sk_cets_acontrol_health", 200, FCVAR_ARCHIVE)
 
-VJ.AddConVar("sk_cets_agrunt_health", 350, FCVAR_ARCHIVE)
+VJ.AddConVar("sk_cets_agrunt_health", 180, FCVAR_ARCHIVE)
 VJ.AddConVar("sk_cets_agrunt_dmg_charge", 32, FCVAR_ARCHIVE)
 
 VJ.AddConVar("sk_cets_anthev_health", 80, FCVAR_ARCHIVE)
@@ -167,24 +167,3 @@ VJ.AddConVar("sk_cets_reviver_health", 50, FCVAR_ARCHIVE)
 VJ.AddConVar("sk_cets_reviverzom_health", 100, FCVAR_ARCHIVE)
 
 //GetConVar("sk_cets_X_health"):GetInt()
----------------------------------------------------------------------------------------------------------------------------------------------
-if SERVER and not _G.ThumperPulseHook then
-	_G.ThumperPulseHook = true
-	hook.Add("EntityEmitSound", "ThumperPulseHook",function(data)
-		local ent = data.Entity
-
-		if not IsValid(ent) then return end
-		if ent:GetClass() ~= "prop_thumper" then return end
-
-		for _, npc in ipairs(ents.FindByClass("npc_antspitter_vj_cets", "npc_antheavy_vj_cets")) do
-			if not IsValid(npc) then continue end
-
-			local dist = npc:GetPos():Distance(ent:GetPos())
-
-			if dist <= npc.ThumperFearRadius then
-				npc.ThumperSoundPos = ent:GetPos()
-				npc.ThumperFearUntil = CurTime() + 5
-			end
-		end
-	end)
-end

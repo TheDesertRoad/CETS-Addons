@@ -1,14 +1,12 @@
 AddCSLuaFile("shared.lua")
 include("shared.lua")
-AddCSLuaFile("cl_init.lua")
-util.AddNetworkString("AdvisorBlindOverlay")
 /*-----------------------------------------------
 	*** Copyright (c) 2012-2025 by DrVrej, All rights reserved. ***
 	No parts of this code or any of its contents may be reproduced, copied, modified or adapted,
 	without the prior written consent of the author, unless otherwise indicated for stand-alone materials.
 -----------------------------------------------*/
 ENT.Model = "models/hl2_advisor.mdl"
-ENT.StartHealth = GetConVar("sk_advisor_health"):GetInt()
+ENT.StartHealth = GetConVar("sk_cets_advisor_health"):GetInt()
 ENT.HullType = HULL_TINY
 ENT.MovementType = VJ_MOVETYPE_AERIAL
 ENT.CanChatMessage = false
@@ -20,7 +18,7 @@ ENT.ConstantlyFaceEnemy = true
 ENT.Aerial_FlyingSpeed_Calm = 100
 ENT.Aerial_FlyingSpeed_Alerted = 400
 ENT.Aerial_AnimTbl_Calm = ACT_IDLE
-ENT.AA_GroundLimit = 128
+ENT.AA_GroundLimit = 16
 ---------------------------------------------------------------------------------------------------------------------------------------------
 ENT.BloodColor = "Oil"
 ENT.BloodParticle = "blood_advisor_puncture"
@@ -39,19 +37,21 @@ ENT.MeleeAttackDamage = GetConVar("sk_cets_advisor_dmg"):GetInt()
  
 ENT.HasDeathCorpse = true
 ENT.HasExtraMeleeAttackSounds = true
- 
+
 ENT.HasRangeAttack = false
 ENT.AnimTbl_RangeAttack = ACT_RANGE_ATTACK1
-ENT.RangeAttackProjectiles = {"grenade_ar2", "obj_vj_cguard_extractor"}
-ENT.TimeUntilRangeAttackProjectileRelease = 1
-ENT.NextRangeAttackTime = 2
-ENT.RangeAttackMaxDistance = 2500
+ENT.RangeAttackProjectiles = "obj_vj_advisorspit"
+
+ENT.RangeAttackAnimationFaceEnemy = true
 ENT.RangeAttackMinDistance = 1
+ENT.RangeAttackMaxDistance = 2500
+
+ENT.TimeUntilRangeAttackProjectileRelease = 0.1
+ENT.NextRangeAttackTime = 5
+ENT.RangeAttackReps = 2
+ENT.RangeAttackExtraTimers = {0.1, 0.2}
  
-ENT.CanFlinch = true
-ENT.FlinchChance = 3
-ENT.FlinchCooldown = 2
-ENT.AnimTbl_Flinch = {"Mortar_Flinch_Front"}
+ENT.CanFlinch = false
  
 ENT.LimitChaseDistance = true
 ENT.LimitChaseDistance_Max = "UseRangeDistance"
@@ -63,6 +63,7 @@ ENT.AlertSoundLevel = 90
  
 ENT.SoundTbl_Idle = {
 	"npc/advisor/advisor_speak_idle.wav",
+	"npc/advisor/aadvisor_idle.wav",
 }
  
 ENT.SoundTbl_CombatIdle = {
@@ -75,9 +76,9 @@ ENT.SoundTbl_CombatIdle = {
 	"npc/advisor/advisor_speak7.wav",
 }
  
-ENT.SoundTbl_Alert = ENT.SoundTbl_CombatIdle
+ENT.SoundTbl_Alert = "npc/advisor/aadvisor_enemydetect.wav"
  
-ENT.SoundTbl_Pain = ENT.SoundTbl_CombatIdle
+ENT.SoundTbl_Pain = {"npc/advisor/aadvisor_noenemy.wav", "npc/advisor/aadvisor_grab2.wav"}
  
 ENT.SoundTbl_Death = {
 	"npc/advisor/advisor_death1.wav",
@@ -86,13 +87,27 @@ ENT.SoundTbl_Death = {
 }
 
 ENT.HasBlackHoleAttack = true
-ENT.BlackHoleParticle = "Advisor_Psychic_Shield_Idle" 
+ENT.BlackHoleParticle = "Advisor_Psychic_Shield_Idle"
+
+ENT.BlackHolePropSearchRadius = 1024
+ENT.BlackHoleMaxLevitationProps = 8
+ENT.BlackHolePropMinMass = 0
+ENT.BlackHolePropMaxMass = 250
+ENT.BlackHolePropOrbitRadiusMin = 105
+ENT.BlackHolePropOrbitRadiusMax = 185
+ENT.BlackHolePropOrbitHeightMin = -32
+ENT.BlackHolePropOrbitHeightMax = 32
+ENT.BlackHolePropLiftScanInterval = 0.01
+ENT.BlackHolePropThrowSpeed = 1024
+ENT.BlackHolePropThrowInterval = 0.12
+ENT.BlackHolePropThrowCooldown = 0.8
+ENT.BlackHolePropTetherInterval = 0.10
 
 ENT.HasBlackHoleShield = false	
 ENT.ShieldEnrageHealth = 400
-ENT.ShieldMaxHealth = 250		
+ENT.ShieldMaxHealth = 250	
 ENT.ShieldDamageReduction = 1		   
-ENT.ShieldBrokenDuration = 3		  
+ENT.ShieldBrokenDuration = 24		  
 ENT.ShieldImpactParticle = "Advisor_Psychic_Shield_Impact"
 ENT.ShieldIdleParticle = "Advisor_Psychic_Shield_Idle"
 ENT.ShieldImpactEffectCooldown = 0.15   
@@ -101,7 +116,7 @@ ENT.ShieldHealPerSecond = 24
 ENT.ShieldDamageScale = 0 
 
 ENT.HasHealAllies = true
-ENT.HealAlliesRadius = 900			  
+ENT.HealAlliesRadius = 1024			  
 ENT.HealAlliesAmount = 10			  
 ENT.HealAlliesInterval = 1
 		
@@ -137,6 +152,9 @@ function ENT:Init()
 	self.NextShieldImpactEffect = 0
  
 	self.GravityAffectedPlayers = {}
+	self.BlackHoleLevitationProps = {}
+	self.NextBlackHolePropScan = 0
+	self.BlackHolePropThrowing = false
 end
 ---------------------------------------------------------------------------------------------------------------------------------------------
 function ENT:TryActivateShield()
@@ -149,7 +167,6 @@ function ENT:TryActivateShield()
 	self.CanBleed = false
 
 	ParticleEffectAttach(self.ShieldIdleParticle, PATTACH_ABSORIGIN_FOLLOW, self, 0)
-
 	self:EmitSound("npc/advisor/advisor_blast6.wav", 90, math.random(90,110))
 	self:SetRenderMode(RENDERMODE_TRANSALPHA)
 end
@@ -165,34 +182,134 @@ function ENT:DeactivateShield()
 end
 ---------------------------------------------------------------------------------------------------------------------------------------------
 function ENT:DestroyVisibleCombineBalls()
-	for _,comball in pairs(ents.FindInSphere(self:GetPos(), 265)) do
-		if comball:GetClass() == "prop_combine_ball" or comball:GetClass() == "obj_vj_cets_combineball" or comball:GetClass() == "obj_vj_xrang_extractor" or comball:GetClass() == "obj_vj_xrang_extractor_a" && !comball.WillBeAdvisorThrown && IsValid(comball:GetOwner()) && self:HasEnemyMemory(comball:GetOwner()) then
-			
-			self:ClearGoal() -- Stop moving and start destroying combineball.
+	for _, projectile in ipairs(ents.FindInSphere(self:GetPos(), 360)) do
+		if not IsValid(projectile) or projectile.WillBeAdvisorThrown then continue end
 
-			comball:GetPhysicsObject():SetVelocity(Vector(0,0,0))
-			comball.WillBeAdvisorThrown = true
-			self.IsDestroyingCombineBall = true
+		local class = string.lower(projectile:GetClass())
 
-			util.ParticleTracerEx( "vortigaunt_beam_advisor_pushback", self:GetPos(), comball:GetPos(), false, self:EntIndex(),0 )
-			comball:EmitSound("npc/advisor/advisor_blast6.wav", 100, math.random(90, 110))
+		if class == "rpg_missile" then
+			if projectile.WillBeAdvisorThrown then continue end
 
-			timer.Simple(1, function() 
-				if IsValid(self) then
-					self.IsDestroyingCombineBall = nil
-					if IsValid(comball) then
-						local phys = comball:GetPhysicsObject()
-						if IsValid(phys) then
-							comball:EmitSound("npc/advisor/advisor_blast1.wav", 100, math.random(90, 110))
-							local vel = (comball:GetOwner():WorldSpaceCenter() - self:WorldSpaceCenter()):GetNormalized()*1900
-							comball:SetOwner(self)
-							phys:SetVelocity( vel )
-						end
-					end
-				end
-			end)
+			util.ParticleTracerEx("Advisor_Psychic_Beam_CETS_distort", self:GetPos(), projectile:GetPos(), false, self:EntIndex(), 0)
+
+			projectile.WillBeAdvisorThrown = true
+
+			local dmg = DamageInfo()
+			dmg:SetDamage(25)
+			dmg:SetDamageType(DMG_AIRBOAT)
+			dmg:SetAttacker(self)
+			dmg:SetInflictor(self)
+		
+			projectile:TakeDamageInfo(dmg)
+
+			continue
+		end
+
+		local isCombineBall = class == "prop_combine_ball" or class == "obj_vj_cets_combineball"
+		local isProjectile = string.find(class, "rocket", 1, true) or string.find(class, "missile", 1, true) or string.find(class, "rpg", 1, true) or string.find(class, "orb", 1, true)
+
+		if not isCombineBall and not isProjectile then continue end
+
+		local phys = projectile:GetPhysicsObject()
+		if not IsValid(phys) or not phys:IsMotionEnabled() then continue end
+
+		local target = projectile:GetOwner()
+
+		if not IsValid(target) or not target:IsPlayer() then
+			target = self:GetEnemy()
+		end
+
+		if not IsValid(target) or not target:IsPlayer() then continue end
+		if not self:HasEnemyMemory(target) then continue end
+
+		self:ClearGoal()
+
+		projectile.WillBeAdvisorThrown = true
+		self.IsDestroyingCombineBall = true
+
+		phys:SetVelocity(vector_origin)
+		phys:SetAngleVelocity(vector_origin)
+		phys:Wake()
+
+		util.ParticleTracerEx("Advisor_Psychic_Attack_CETS", self:GetPos(), projectile:GetPos(), false, self:EntIndex(), 0)
+		ParticleEffect("Advisor_Psychic_Beam_CETS_balls", self:GetPos(), angle_zero)
+
+		projectile:EmitSound("npc/advisor/advisor_blast6.wav", 100, math.random(90, 110))
+
+		local capturedProjectile = projectile
+		local capturedTarget = target
+
+		timer.Simple(2, function()
+			if not IsValid(self) then return end
+
+			self.IsDestroyingCombineBall = nil
+
+			if not IsValid(capturedProjectile) then return end
+			if not IsValid(capturedTarget) then
+				capturedTarget = self:GetEnemy()
+			end
+
+			if not IsValid(capturedTarget) or not capturedTarget:IsPlayer() then
+				capturedProjectile.WillBeAdvisorThrown = nil
+				return
+			end
+
+			local phys = capturedProjectile:GetPhysicsObject()
+			if not IsValid(phys) then return end
+
+			capturedProjectile:EmitSound("npc/advisor/advisor_blast1.wav", 100, math.random(90, 110))
+
+			util.ParticleTracerEx("Advisor_Psychic_Beam_CETS_distort", self:GetPos(), capturedProjectile:GetPos(), false, self:EntIndex(), 0)
+
+			local direction = (capturedTarget:WorldSpaceCenter() - capturedProjectile:WorldSpaceCenter()):GetNormalized()
+
+			capturedProjectile:SetOwner(self)
+
+			phys:EnableMotion(true)
+			phys:Wake()
+			phys:SetVelocity(direction * 4096)
+
+			capturedProjectile:SetAngles(direction:Angle())
+		end)
+	end
+end
+---------------------------------------------------------------------------------------------------------------------------------------------
+function ENT:RangeAttackProjPos(projectile)
+	local attachmentID = self:LookupAttachment("mouth")
+
+	if not attachmentID or attachmentID <= 0 then
+		attachmentID = self:LookupAttachment("attach_mouth")
+	end
+
+	if attachmentID and attachmentID > 0 then
+		local attachment = self:GetAttachment(attachmentID)
+
+		if attachment then
+			return attachment.Pos
 		end
 	end
+
+	return self:WorldSpaceCenter() + self:GetForward() * 20 + self:GetUp() * 15
+end
+---------------------------------------------------------------------------------------------------------------------------------------------
+function ENT:OnRangeAttack(status, enemy)
+	if status == "Init" then
+		ParticleEffectAttach("blood_advisor_shrapnel_impact", PATTACH_POINT_FOLLOW, self, 10)
+		VJ_EmitSound(self,"ambient/water/water_spray" .. math.random(1, 3) .. ".wav",100, 40)
+	end
+end
+---------------------------------------------------------------------------------------------------------------------------------------------
+function ENT:RangeAttackProjVel(projectile)
+	local enemy = self:GetEnemy()
+
+	if not IsValid(enemy) then
+		return self:GetForward() * 2048
+	end
+
+	local targetPos = enemy:WorldSpaceCenter() + enemy:GetVelocity() * 0.15
+	local direction = (targetPos - projectile:GetPos()):GetNormalized()
+
+	return direction * 2048
 end
 ---------------------------------------------------------------------------------------------------------------------------------------------
 function ENT:OnThink()
@@ -228,6 +345,10 @@ function ENT:OnThink()
 		self:TryActivateShield()
 	end
 
+	if self.HasBlackHoleShield && not self.ShieldActive && self:Health() <= self.ShieldEnrageHealth then
+		self.HasRangeAttack = true
+	end
+
 	if self.NextDamageReceivedUpdate < CurTime() then
 		self.CurrentDamageReceivedAmount = 0
 		self.NextDamageReceivedUpdate = CurTime() + 2
@@ -241,13 +362,6 @@ function ENT:OnThink()
 	if self.ShieldActive && !IsValid(enemy) then
 		self:DeactivateShield()
 	end
-
-	local randRange = math.random(1, 100)
-
-	if randRange == 1 && self:Health() <= 120 then 
-		ParticleEffectAttach("blood_advisor_shrapnel_impact", PATTACH_POINT_FOLLOW, self, 10)
-		VJ_EmitSound(self,"ambient/water/water_spray" .. math.random(1, 3) .. ".wav",100, 40)
-	end
 end
 ----------------------------------------------------------------------------------------------------------------------------------------------
 function ENT:BlackHole_Think()
@@ -255,37 +369,40 @@ function ENT:BlackHole_Think()
 
 	if self.BlackHoleActive then
 		self:BlackHole_Pull()
- 
+
 		if CurTime() >= self.BlackHoleEndTime then
 			self:BlackHole_Release()
 		end
- 
+
 		return
 	end
- 
-	if IsValid(enemy) and self:GetNPCState() == NPC_STATE_COMBAT and CurTime() >= self.NextBlackHoleAttack then
-		if self:GetPos():Distance(enemy:GetPos()) > 512 then
-			self:BlackHole_Start()
-		end
+
+	if IsValid(enemy) and self:GetNPCState() == NPC_STATE_COMBAT and CurTime() >= self.NextBlackHoleAttack and self:GetPos():DistToSqr(enemy:GetPos()) > (512 * 512) then
+		self:BlackHole_Start()
 	end
 end
 ---------------------------------------------------------------------------------------------------------------------------------------------
 function ENT:BlackHole_Start()
+	if self.BlackHoleActive then return end
+
+	self:BlackHole_DropLevitationProps()
+
 	self.BlackHoleActive = true
 	self.BlackHoleEndTime = CurTime() + 5
+	self.NextBlackHolePropScan = 0
 
 	local tr = util.TraceLine({
 		start = self:GetPos(),
 		endpos = self:GetPos() - Vector(0, 0, 2048),
-		filter = self
+		filter = self,
+		mask = MASK_SOLID
 	})
 
-	self.BlackHoleEffectPos = tr.HitPos + Vector(0, 0, 2) -- adjust this if needed
+	self.BlackHoleEffectPos = tr.Hit and (tr.HitPos + Vector(0, 0, 2)) or self:GetPos()
 
 	ParticleEffect("derbis_particle_c1", self.BlackHoleEffectPos, angle_zero)
 
 	self:EmitSound("npc/advisor/advisorheadvx0" .. math.random(1, 6) .. ".wav", 90, 100)
-
 	self.BlackHoleAnchor = ents.Create("info_target")
 
 	if IsValid(self.BlackHoleAnchor) then
@@ -295,95 +412,349 @@ function ENT:BlackHole_Start()
 end
 ---------------------------------------------------------------------------------------------------------------------------------------------
 function ENT:BlackHole_CanSee(ent)
-	local points = {
-		ent:GetPos(),
-		ent:WorldSpaceCenter(),
-		ent:GetPos() + Vector(0,0,ent:OBBMaxs().z)
-	}
+	if not IsValid(ent) then return false end
 
-	local start = self:WorldSpaceCenter()
+	local points = {ent:GetPos(), ent:WorldSpaceCenter(), ent:GetPos() + Vector(0, 0, ent:OBBMaxs().z)}
+	local startPos = self:WorldSpaceCenter()
 
 	for _, pos in ipairs(points) do
 		local tr = util.TraceLine({
-			start = start,
+			start = startPos,
 			endpos = pos,
 			filter = {self, ent},
 			mask = MASK_SOLID
 		})
 
-		if not tr.Hit then
-			return true
-		end
+		if not tr.Hit then return true end
 	end
 
 	return false
 end
 ---------------------------------------------------------------------------------------------------------------------------------------------
+function ENT:BlackHole_IsLevitatableProp(ent)
+	if not IsValid(ent) or ent == self or ent:IsWorld() then return false end
+	if ent:IsPlayer() or ent:IsNPC() or ent:IsVehicle() or ent:IsWeapon() then return false end
+	if IsValid(ent:GetParent()) then return false end
+
+	local class = string.lower(ent:GetClass())
+	if class == "prop_combine_ball" then return false end
+	if class == "prop_dynamic" then return false end
+	if class == "prop_dynamic_ornament" then return false end
+	if class == "prop_dynamic_override" then return false end
+
+	local isProp = string.sub(class, 1, 5) == "prop_"
+	local isProjectile = string.find(class, "grenade", 1, true) or string.find(class, "projectile", 1, true) or string.find(class, "extractor", 1, true) or string.find(class, "bionade", 1, true) or string.find(class, "moly", 1, true) or string.find(class, "hecxtrac", 1, true)
+
+	if not isProp and not isProjectile then return false end
+
+	local totalMass = 0
+
+	if ent:GetClass() == "prop_ragdoll" then
+		for i = 0, ent:GetPhysicsObjectCount() - 1 do
+			local phys = ent:GetPhysicsObjectNum(i)
+
+			if IsValid(phys) and phys:IsMotionEnabled() then
+				totalMass = totalMass + phys:GetMass()
+			end
+		end
+	else
+		local phys = ent:GetPhysicsObject()
+		if not IsValid(phys) or not phys:IsMotionEnabled() then return false end
+		totalMass = phys:GetMass()
+	end
+
+	local isRagdoll = ent:IsRagdoll() or ent:GetPhysicsObjectCount() > 1
+
+	if not isRagdoll then
+		if totalMass < self.BlackHolePropMinMass or totalMass > self.BlackHolePropMaxMass then
+			return false
+		end
+	end
+
+	return true
+end
+---------------------------------------------------------------------------------------------------------------------------------------------
+function ENT:BlackHole_GetPropOrbitPosition(data)
+	local now = CurTime()
+	local angle = math.rad(now * 42 + data.Phase)
+
+	local radius = data.Radius + math.sin(now * 1.7 + data.Phase) * 8
+	local bob = math.sin(now * 2.4 + data.Phase) * 12
+	local orbitCenter = self:WorldSpaceCenter() + Vector(0, 0, 0)
+
+	return orbitCenter + Vector(math.cos(angle) * radius, math.sin(angle) * radius, data.Height + bob)
+end
+---------------------------------------------------------------------------------------------------------------------------------------------
+function ENT:BlackHole_AddLevitationProp(ent)
+	if not self:BlackHole_IsLevitatableProp(ent) then return false end
+	if self.BlackHoleLevitationProps[ent] then return true end
+
+	local count = table.Count(self.BlackHoleLevitationProps)
+	if count >= self.BlackHoleMaxLevitationProps then return false end
+
+	local phys = ent:GetPhysicsObject()
+	if not IsValid(phys) then return false end
+
+	local data = {
+		Phys = phys,
+		Phase = (count * (360 / math.max(self.BlackHoleMaxLevitationProps, 1))) + math.Rand(-12, 12),
+
+		Radius = math.Rand( self.BlackHolePropOrbitRadiusMin, self.BlackHolePropOrbitRadiusMax),
+		Height = math.Rand(self.BlackHolePropOrbitHeightMin, self.BlackHolePropOrbitHeightMax),
+
+		NextControl = 0,
+		NextTether = 0,
+
+		RotationSpeed = Angle(math.Rand(-190, 190), math.Rand(-190, 190), math.Rand(-190, 190)),
+		RotationAngle = ent:GetAngles()
+	}
+
+	self.BlackHoleLevitationProps[ent] = data
+	ent.BlackHoleLevitationAdvisor = self
+
+	phys:Wake()
+	phys:SetDamping(0.8, 1.5)
+
+	return true
+end
+---------------------------------------------------------------------------------------------------------------------------------------------
+function ENT:BlackHole_RestorePropPhysics(ent, data)
+	if not IsValid(ent) then return end
+
+	local phys = data and IsValid(data.Phys) and data.Phys or ent:GetPhysicsObject()
+
+	if IsValid(phys) then
+		if data and data.OriginalMotion ~= nil then
+			phys:EnableMotion(data.OriginalMotion)
+		else
+			phys:EnableMotion(true)
+		end
+
+		if data and data.OriginalGravity ~= nil then
+			phys:EnableGravity(data.OriginalGravity)
+		else
+			phys:EnableGravity(true)
+		end
+
+		phys:SetDamping(data and data.OriginalLinearDamping or 0, data and data.OriginalAngularDamping or 0)
+		phys:Wake()
+	end
+
+	if ent.BlackHoleLevitationAdvisor == self then
+		ent.BlackHoleLevitationAdvisor = nil
+	end
+
+	ent:StopParticles()
+end
+---------------------------------------------------------------------------------------------------------------------------------------------
+function ENT:BlackHole_UpdateLevitationProps()
+	local now = CurTime()
+	local delta = math.max(FrameTime(), 0.01)
+
+	for ent, data in pairs(self.BlackHoleLevitationProps) do
+		local phys = data.Phys
+
+		if not IsValid(ent) or not IsValid(phys) or ent.BlackHoleLevitationAdvisor ~= self then
+			self.BlackHoleLevitationProps[ent] = nil
+			continue
+		end
+
+		if not phys:IsMotionEnabled() then
+			phys:EnableMotion(true)
+		end
+
+		phys:Wake()
+
+		local targetCenter = self:BlackHole_GetPropOrbitPosition(data)
+		local rotationSpeed = data.RotationSpeed
+
+		data.RotationAngle = data.RotationAngle + Angle(rotationSpeed.p * delta, rotationSpeed.y * delta, rotationSpeed.r * delta)
+
+		local targetAng = data.RotationAngle
+		local localCenter = ent:WorldToLocal(ent:WorldSpaceCenter())
+		local targetPos = targetCenter - targetAng:Forward() * localCenter.x - targetAng:Right() * localCenter.y - targetAng:Up() * localCenter.z
+
+		phys:ComputeShadowControl({
+			secondstoarrive = 0.22,
+			pos = targetPos,
+			angle = targetAng,
+
+			maxangular = 1800,
+			maxangulardamp = 10000,
+			maxspeed = 1400,
+			maxspeeddamp = 10000,
+
+			dampfactor = 0.8,
+			teleportdistance = 0,
+			deltatime = delta
+		})
+
+		if now >= (data.NextTether or 0) then
+			data.NextTether = now + math.max(self.BlackHolePropTetherInterval or 0.1, 0.05)
+			util.ParticleTracerEx("Advisor_Psychic_Beam_CETS", self:WorldSpaceCenter(), ent:WorldSpaceCenter(), false, self:EntIndex(), 0)
+		end
+	end
+end
+---------------------------------------------------------------------------------------------------------------------------------------------
 function ENT:BlackHole_Pull()
 	local center = self:GetPos()
 
-	for _, ent in ipairs(ents.FindInSphere(center, 2048)) do
-		if ent == self then continue end
-		if ent:IsWorld() then continue end
-		if IsValid(ent:GetParent()) then continue end
-		if not self:BlackHole_CanSee(ent) then continue end
-		if ent:IsNPC() and self:Disposition(ent) == D_LI then continue end
+	self.BlackHoleGrabbedEntities = self.BlackHoleGrabbedEntities or {}
 
-		if ent:IsPlayer() or ent:IsNPC() && math.random(1, 4) == 1 then
-			local targetPos = self:GetPos() + self:GetForward() * (self.MeleeAttackDistance - 10) + self:GetUp() * 16
-			local dir = targetPos - ent:GetPos()
-			local dist = dir:Length()
+	if CurTime() >= self.NextBlackHolePropScan then
+		self.NextBlackHolePropScan = CurTime() + self.BlackHolePropLiftScanInterval
 
-			if dist > 5 then
-				dir:Normalize()
+		local grabbedThisScan = {}
 
-				if ent:IsPlayer() then
-					if not self.GravityAffectedPlayers[ent] then
-						ent:SetGravity(0)
-						self.GravityAffectedPlayers[ent] = true
-					end
+		for _, ent in ipairs(ents.FindInSphere(center, self.BlackHolePropSearchRadius)) do
+			if not IsValid(ent) or ent == self or ent:IsWorld() then continue end
+			if IsValid(ent:GetParent()) then continue end
+			if not self:BlackHole_CanSee(ent) then continue end
+
+			if ent:IsNPC() then
+
+				if ent:Health() <= 0 then continue end
+
+			elseif ent:IsPlayer() then
+				if not ent:Alive() then continue end
+
+				if not self.GravityAffectedPlayers[ent] then
+					self.GravityAffectedPlayers[ent] = ent:GetGravity()
 				end
+
+				ent:SetGravity(0)
+			else
+				self:BlackHole_AddLevitationProp(ent)
+				continue
+			end
+
+			grabbedThisScan[ent] = true
+
+			if not self.BlackHoleGrabbedEntities[ent] then
+				util.ParticleTracerEx("Advisor_Psychic_Beam_CETS_entities", self:WorldSpaceCenter(), ent:GetPos(), false, self:EntIndex(), 0)
+
+				self.BlackHoleGrabbedEntities[ent] = true
+			end
+
+			local targetPos = self:WorldSpaceCenter() + self:GetForward() * (self.MeleeAttackDistance - 10) + self:GetUp() * 16
+			local delta = targetPos - ent:WorldSpaceCenter()
+			local distance = delta:Length()
+
+			if distance > 5 then
+				delta:Normalize()
 
 				ent:SetGroundEntity(NULL)
-				local speed = math.Clamp(dist * 1, 60, 90)
-				ent:SetVelocity(dir * speed - ent:GetVelocity() * 0.2)
+
+				local pullStrength = math.Clamp(distance * 0.4, 50, 180)
+				local velocity = delta * pullStrength
+
+				velocity = velocity - ent:GetVelocity() * 0.5
+
+				ent:SetVelocity(velocity)
 			end
-		else
-			local phys = ent:GetPhysicsObject()
+		end
 
-			if IsValid(phys) then
-				local diff = center - ent:GetPos()
-				local dist = diff:Length()
-
-				if dist > 1 then
-					local dir = diff / dist
-					local force = 256
-
-					if dist <= 256 then
-						dir = -dir
-						force = 128
-					end
-
-					phys:Wake()
-					phys:ApplyForceCenter(dir * force * phys:GetMass())
-				end
+		for ent in pairs(self.BlackHoleGrabbedEntities) do
+			if not grabbedThisScan[ent] then
+				self.BlackHoleGrabbedEntities[ent] = nil
 			end
 		end
 	end
+
+	self:BlackHole_UpdateLevitationProps()
 end
 ---------------------------------------------------------------------------------------------------------------------------------------------
 function ENT:BlackHole_RestoreGravity()
-	for ply in pairs(self.GravityAffectedPlayers) do
+	for ply, oldGravity in pairs(self.GravityAffectedPlayers or {}) do
 		if IsValid(ply) then
-			ply:SetGravity(1)
+			ply:SetGravity(oldGravity)
 		end
 	end
- 
+
 	self.GravityAffectedPlayers = {}
 end
 ---------------------------------------------------------------------------------------------------------------------------------------------
+function ENT:BlackHole_DropLevitationProps()
+	local held = self.BlackHoleLevitationProps or {}
+	self.BlackHoleLevitationProps = {}
+
+	for ent, data in pairs(held) do
+		if IsValid(ent) then
+			self:BlackHole_RestorePropPhysics(ent, data)
+		end
+	end
+end
+---------------------------------------------------------------------------------------------------------------------------------------------
+function ENT:BlackHole_ThrowLevitationProps()
+	local held = self.BlackHoleLevitationProps or {}
+	self.BlackHoleLevitationProps = {}
+	local throwIndex = 0
+
+	for ent, data in pairs(held) do
+		if not IsValid(ent) then continue end
+
+	ParticleEffect("Advisor_Psychic_Blast_CETS", self:GetPos(), Angle( 0, 0, 0 ))
+
+		local phys = IsValid(data.Phys) and data.Phys or ent:GetPhysicsObject()
+		if ent.BlackHoleLevitationAdvisor == self then ent.BlackHoleLevitationAdvisor = nil end
+		ent:StopParticles()
+		if not IsValid(phys) then continue end
+
+		throwIndex = throwIndex + 1
+		local delay = (throwIndex - 1) * math.max(self.BlackHolePropThrowInterval or 0.12, 0)
+		local throwSpeed = self.BlackHolePropThrowSpeed or 1250
+		local token = (ent.BlackHoleThrowToken or 0) + 1
+		ent.BlackHoleThrowToken = token
+
+		if data.OriginalMotion ~= false then phys:EnableMotion(true) end
+		if data.OriginalGravity ~= nil then phys:EnableGravity(data.OriginalGravity) end
+		phys:SetDamping(data.OriginalLinearDamping or 0, data.OriginalAngularDamping or 0)
+		phys:Wake()
+
+		timer.Simple(delay, function()
+			if not IsValid(ent) or not IsValid(phys) then return end
+			if ent.BlackHoleThrowToken ~= token then return end
+			if IsValid(ent.BlackHoleLevitationAdvisor) then return end
+
+			local targetPos
+
+			if IsValid(self) and IsValid(self:GetEnemy()) then
+				local target = self:GetEnemy()
+				targetPos = target:WorldSpaceCenter() + target:GetVelocity() * 0.25 + Vector(0, 0, 90)
+
+			elseif IsValid(self) then
+				targetPos = self:WorldSpaceCenter() + self:GetForward() * 1200
+			else
+				targetPos = ent:WorldSpaceCenter() + Vector(0, 0, 256)
+			end
+
+			local direction = targetPos - ent:WorldSpaceCenter()
+
+			if direction:LengthSqr() < 1 then direction = Vector(0, 0, 1) end
+			direction:Normalize()
+
+			if not phys:IsMotionEnabled() then phys:EnableMotion(true) end
+
+			phys:Wake()
+			phys:SetVelocity(direction * throwSpeed)
+			phys:AddAngleVelocity(VectorRand() * 180)
+
+			ent:EmitSound("npc/advisor/advisor_blast1.wav", 75, math.random(95, 110))
+		end)
+	end
+end
+---------------------------------------------------------------------------------------------------------------------------------------------
 function ENT:BlackHole_Release()
+	if not self.BlackHoleActive then return end
+
 	local center = self:GetPos()
+	local heldProps = self.BlackHoleLevitationProps or {}
+	local heldLookup = {}
+
+	for ent in pairs(heldProps) do
+		heldLookup[ent] = true
+	end
+
 	if IsValid(self.BlackHoleAnchor) then
 		self.BlackHoleAnchor:StopParticles()
 		self.BlackHoleAnchor:Remove()
@@ -397,42 +768,58 @@ function ENT:BlackHole_Release()
 	end
 
 	self.BlackHoleEffectPos = nil
- 
-	for _, ent in ipairs(ents.FindInSphere(center, 2048)) do
-		if ent == self then continue end
-		if ent:IsWorld() then continue end
-		if ent:IsNPC() and self:Disposition(ent) == D_LI then continue end
- 
-		local diff = ent:GetPos() - center
-		local dist = diff:Length()
-		local dir = dist > 1 and (diff / dist) or VectorRand()
- 
-		if ent:IsPlayer() or ent:IsNPC() then
-			ent:SetVelocity(dir * 256)
-		else
-			local phys = ent:GetPhysicsObject()
-			if IsValid(phys) then
-				phys:Wake()
-				phys:ApplyForceCenter(dir * 4096 * phys:GetMass())
-			end
+	self:BlackHole_ThrowLevitationProps()
+
+	for _, ent in ipairs(ents.FindInSphere(center, 512)) do
+		if not IsValid(ent) or ent == self or ent:IsWorld() then continue end
+		if heldLookup[ent] then continue end
+
+		if ent:IsNPC() and self:Disposition(ent) == D_LI then
+			continue
 		end
 
-		local dmg = DamageInfo()
-		if ent:IsPlayer() then
-			dmg:SetDamage(12)
+		local diff = ent:WorldSpaceCenter() - self:WorldSpaceCenter()
+		local distance = diff:Length()
+
+		local direction
+
+		if distance > 1 then
+			direction = diff / distance
 		else
-			dmg:SetDamage(64)
+			direction = VectorRand()
 		end
-		dmg:SetAttacker(self)
-		dmg:SetInflictor(self)
-		dmg:SetDamageType(DMG_BLAST)
-		ent:TakeDamageInfo(dmg)
+
+		if ent:IsPlayer() or ent:IsNPC() then
+			if ent:IsPlayer() and not ent:Alive() then continue end
+			if ent:IsNPC() and ent:Health() <= 0 then continue end
+
+			ent:SetGroundEntity(NULL)
+			ent:SetVelocity(direction * 500 + Vector(0, 0, 150))
+
+			local dmg = DamageInfo()
+			dmg:SetDamage(5)
+			dmg:SetAttacker(self)
+			dmg:SetInflictor(self)
+			dmg:SetDamageType(DMG_GENERIC)
+			dmg:SetDamageCustom(657416)
+			dmg:SetDamagePosition(ent:WorldSpaceCenter())
+
+			ent:TakeDamageInfo(dmg)
+			ent:EmitSound("hl1/items/inv1.wav", 70, 60)
+		else
+			local phys = ent:GetPhysicsObject()
+
+			if IsValid(phys) and phys:IsMotionEnabled() then
+				phys:Wake()
+				phys:ApplyForceCenter(direction * 4096 * phys:GetMass())
+			end
+		end
 	end
- 
-	self:EmitSound("npc/advisor/advisor_pushback.wav", 90, 100)
- 
+
 	self:BlackHole_RestoreGravity()
- 
+
+	self:EmitSound("npc/advisor/advisor_pushback.wav", 90, 100)
+
 	self.BlackHoleActive = false
 	self.NextBlackHoleAttack = CurTime() + math.Rand(4, 6)
 end
@@ -449,6 +836,11 @@ function ENT:HealAllies_Think()
 		if self:Disposition(ent) ~= D_LI then continue end -- only heal allies
 		if not ent:Health() or ent:Health() >= ent:GetMaxHealth() then continue end
  
+		util.ParticleTracerEx("Advisor_Psychic_Beam_CETS_Heal", self:WorldSpaceCenter(), ent:WorldSpaceCenter(), false, self:EntIndex(), 0)
+
+		self:EmitSound("npc/advisor/aadvisor_grab.wav", 60, 100)
+
+		ent:EmitSound("player/paint/player_enter_jump_paint_01.wav", 100, 70)
 		ent:SetHealth(math.min(ent:GetMaxHealth(), ent:Health() + self.HealAlliesAmount))
 	end
 end
@@ -466,12 +858,13 @@ end
 function ENT:BlindAttack_Start()
 	self.NextBlindAttack = CurTime() + math.Rand(self.BlindAttackCooldownMin, self.BlindAttackCooldownMax)
  
-	self:EmitSound("npc/advisor/advisorheadvx0" .. math.random(1, 6) .. ".wav", 90, 100)
- 
 	for _, ply in ipairs(player.GetAll()) do
 		if not IsValid(ply) or not ply:Alive() then continue end
 		if ply:GetPos():Distance(self:GetPos()) > self.BlindAttackRadius then continue end
- 
+
+		ply:EmitSound("hl1/discreturn.wav", 90, 100)
+ 		util.ParticleTracerEx("Advisor_Psychic_Attack_CETS", self:GetPos(), ply:GetPos(), false, self:EntIndex(), 0)
+
 		if self.BlindAttackRequireLOS then
 			local tr = util.TraceLine({
 				start = self:EyePos(),
@@ -479,89 +872,35 @@ function ENT:BlindAttack_Start()
 				filter = {self, ply},
 				mask = MASK_OPAQUE,
 			})
+
 			if tr.Hit then continue end
 		end
- 
-		ply:ScreenFade(SCREENFADE.IN, Color(255, 255, 255, 255), self.BlindDuration, 0)
 
-		net.Start("AdvisorBlindOverlay")
-		net.WriteFloat(self.BlindDuration)
-		net.Send(ply)
- 
-		ply:SetLaggedMovementValue(self.SlowAmount)
- 
-		local timerName = "AdvisorNPC_UnSlow_" .. self:EntIndex() .. "_" .. ply:EntIndex()
-		timer.Create(timerName, self.SlowDuration, 1, function()
-			if IsValid(ply) then
-				ply:SetLaggedMovementValue(1)
+		util.ParticleTracerEx("Advisor_Psychic_Attack_CETS", self:WorldSpaceCenter(), ply:WorldSpaceCenter(), false, self:EntIndex(), 0)
+ 		ply:ScreenFade(SCREENFADE.IN, Color(255, 255, 255, 255), self.BlindDuration, 0)
+
+		timer.Simple(self.BlindDuration, function() 
+			if IsValid(self) && IsValid(ply) then
+
+			local dmg = DamageInfo()
+			dmg:SetDamage(0)
+			dmg:SetAttacker(self)
+			dmg:SetInflictor(self)
+			dmg:SetDamageType(DMG_GENERIC)
+			dmg:SetDamageCustom(657416)
+			dmg:SetDamagePosition(ply:GetPos())
+
+			ply:TakeDamageInfo(dmg)
+			ply:EmitSound("hl1/items/inv1.wav", 70, 60)
+
 			end
 		end)
-	end
-end
----------------------------------------------------------------------------------------------------------------------------------------------.
-function ENT:BlackHole_RestoreGravity()
-	for ply in pairs(self.GravityAffectedPlayers) do
-		if IsValid(ply) then
-			ply:SetGravity(1)
-		end
-	end
- 
-	self.GravityAffectedPlayers = {}
-end
----------------------------------------------------------------------------------------------------------------------------------------------
-function ENT:HealAllies_Think()
-	if CurTime() < self.NextHealAlliesTick then return end
-	self.NextHealAlliesTick = CurTime() + self.HealAlliesInterval
- 
-	local center = self:GetPos()
- 
-	for _, ent in ipairs(ents.FindInSphere(center, self.HealAlliesRadius)) do
-		if ent == self then continue end
-		if not ent:IsNPC() then continue end
-		if self:Disposition(ent) ~= D_LI then continue end
-		if not ent:Health() or ent:Health() >= ent:GetMaxHealth() then continue end
- 
-		ent:SetHealth(math.min(ent:GetMaxHealth(), ent:Health() + self.HealAlliesAmount))
-	end
-end
----------------------------------------------------------------------------------------------------------------------------------------------
-function ENT:BlindAttack_Think()
-	if self.BlackHoleActive then return end
-	if CurTime() < self.NextBlindAttack then return end
- 
-	local enemy = self:GetEnemy()
-	if not (IsValid(enemy) and self:GetNPCState() == NPC_STATE_COMBAT) then return end
- 
-	self:BlindAttack_Start()
-end
----------------------------------------------------------------------------------------------------------------------------------------------
-function ENT:BlindAttack_Start()
-	self.NextBlindAttack = CurTime() + math.Rand(self.BlindAttackCooldownMin, self.BlindAttackCooldownMax)
- 
-	self:EmitSound("npc/advisor/advisorheadvx0" .. math.random(1, 6) .. ".wav", 90, 100)
- 
-	for _, ply in ipairs(player.GetAll()) do
-		if not IsValid(ply) or not ply:Alive() then continue end
-		if ply:GetPos():Distance(self:GetPos()) > self.BlindAttackRadius then continue end
- 
-		if self.BlindAttackRequireLOS then
-			local tr = util.TraceLine({
-				start = self:EyePos(),
-				endpos = ply:EyePos(),
-				filter = {self, ply},
-				mask = MASK_OPAQUE,
-			})
-			if tr.Hit then continue end
-		end
 
- 		net.Start("AdvisorBlindOverlay")
-		net.WriteFloat(8)
-		net.Send(ply)
-
-		ply:ScreenFade(SCREENFADE.IN, Color(255, 255, 255, 255), self.BlindDuration, 0)
+ 
 		ply:SetLaggedMovementValue(self.SlowAmount)
  
 		local timerName = "AdvisorNPC_UnSlow_" .. self:EntIndex() .. "_" .. ply:EntIndex()
+
 		timer.Create(timerName, self.SlowDuration, 1, function()
 			if IsValid(ply) then
 				ply:SetLaggedMovementValue(1)
@@ -590,6 +929,9 @@ function ENT:OnTakeDamage(dmginfo)
 	end
 
 	if self.ShieldActive then
+		self:EmitSound("npc/mortar/laser_fire.wav", 90, math.random(80,160))
+		ParticleEffectAttach("Advisor_Psychic_Shield_hit_center_CETS", PATTACH_ABSORIGIN_FOLLOW, self, 0)
+
 		if CurTime() >= self.NextShieldImpactEffect then
 			self.NextShieldImpactEffect = CurTime() + self.ShieldImpactEffectCooldown
 
@@ -611,208 +953,36 @@ function ENT:OnTakeDamage(dmginfo)
 		end
 
 	end
+
 	self.BaseClass.OnTakeDamage(self, dmginfo)
 end
 ---------------------------------------------------------------------------------------------------------------------------------------------
 function ENT:CustomOnRemove()
 	self:EmitSound( "NPC_Vortigaunt.ZapPowerup", 100, 150, 1, CHAN_AUTO, SND_STOP )
 	self:BlackHole_RestoreGravity()
+	self:BlackHole_DropLevitationProps()
+	if IsValid(self.BlackHoleAnchor) then self.BlackHoleAnchor:Remove() end
+	if IsValid(self.BlackHoleAnchor1) then self.BlackHoleAnchor1:Remove() end
 end
 ---------------------------------------------------------------------------------------------------------------------------------------------
-function ENT:CreateDeathCorpse(dmginfo, hitgroup)
-	local vj_npc_corpse_undo = GetConVar("vj_npc_corpse_undo")
-	local vj_npc_corpse_fade = GetConVar("vj_npc_corpse_fade")
-	local vj_npc_corpse_fadetime = GetConVar("vj_npc_corpse_fadetime")
-	local ai_serverragdolls = GetConVar("ai_serverragdolls")
-	local math_min = math.min
-	local math_max = math.max
-	local math_rad = math.rad
-	local math_cos = math.cos
-	local math_angApproach = math.ApproachAngle
-	local colorGrey = Color(255, 255, 255)
-		-- NOTE: dmginfo at this point can be incorrect/corrupted, but its better than leaving the self.SavedDmgInfo empty!
-	if !self.SavedDmgInfo then
-		self.SavedDmgInfo = {
-			dmginfo = dmginfo, -- The actual CTakeDamageInfo object | WARNING: Can be corrupted after a tick, recommended not to use this!
-			attacker = dmginfo:GetAttacker(),
-			inflictor = dmginfo:GetInflictor(),
-			amount = dmginfo:GetDamage(),
-			pos = dmginfo:GetDamagePosition(),
-			type = dmginfo:GetDamageType(),
-			force = dmginfo:GetDamageForce(),
-			ammoType = dmginfo:GetAmmoType(),
-			hitgroup = hitgroup,
-		}
+function ENT:OnCreateDeathCorpse(dmginfo, hitgroup, corpse)
+	if not IsValid(corpse) then return end
+
+	local timerName = "CETS_AdvisorCorpseSeizure_" .. corpse:EntIndex()
+
+	timer.Create(timerName, 0.1, 20, function()
+		if not IsValid(corpse) then
+		timer.Remove(timerName)
+		return
 	end
-	
-	if self.HasDeathCorpse && self.HasDeathRagdoll != false then
-		local corpseMdl = self:GetModel()
-		if corpseMdlCustom then corpseMdl = corpseMdlCustom end
-		local corpseClass = "prop_physics"
-		if self.DeathCorpseEntityClass then
-			corpseClass = self.DeathCorpseEntityClass
-		else
-			if util.IsValidRagdoll(corpseMdl) then
-				corpseClass = "prop_ragdoll"
-			elseif !util.IsValidProp(corpseMdl) or !util.IsValidModel(corpseMdl) then
-				if IsValid(self.WeaponEntity) then self.WeaponEntity:Remove() end
-				return false
-			end
-		end
-		self.Corpse = ents.Create(corpseClass)
-		local corpse = self.Corpse
-		corpse:SetModel(corpseMdl)
-		corpse:SetPos(self:GetPos())
-		corpse:SetAngles(self:GetAngles())
-		corpse:Spawn()
-		corpse:Activate()
-		corpse:SetSkin(self:GetSkin())
-		for i = 0, self:GetNumBodyGroups() do
-			corpse:SetBodygroup(i, self:GetBodygroup(i))
-		end
-		corpse:SetColor(self:GetColor())
-		corpse:SetMaterial(self:GetMaterial())
-		if !corpseMdlCustom && self.DeathCorpseSubMaterials then -- Take care of sub materials
-			for _, x in ipairs(self.DeathCorpseSubMaterials) do
-				if self:GetSubMaterial(x) != "" then
-					corpse:SetSubMaterial(x, self:GetSubMaterial(x))
-				end
-			end
-			 -- This causes lag, not a very good way to do it.
-			/*for x = 0, #self:GetMaterials() do
-				if self:GetSubMaterial(x) != "" then
-					corpse:SetSubMaterial(x, self:GetSubMaterial(x))
-				end
-			end*/
-		end
-		//corpse:SetName("corpse" .. self:EntIndex())
-		//corpse:SetModelScale(self:GetModelScale())
-		corpse.FadeCorpseType = (corpse:GetClass() == "prop_ragdoll" and "FadeAndRemove") or "kill"
-		corpse.IsVJBaseCorpse = true
-		corpse.DamageInfo = dmginfo
-		corpse.ChildEnts = self.DeathCorpse_ChildEnts or {}
-		corpse.BloodData = {Color = self.BloodColor, Particle = self.BloodParticle, Decal = self.BloodDecal}
 
-		if self.Bleeds && self.HasBloodPool && vj_npc_blood_pool:GetInt() == 1 then
-			self:SpawnBloodPool(dmginfo, hitgroup, corpse)
-		end
-		
-		-- Collision
-		corpse:SetCollisionGroup(self.DeathCorpseCollisionType)
-		if ai_serverragdolls:GetInt() == 1 then
-			undo.ReplaceEntity(self, corpse)
-		else -- Keep corpses is not enabled...
-			VJ.Corpse_Add(corpse)
-			if vj_npc_corpse_undo:GetInt() == 1 then undo.ReplaceEntity(self, corpse) end -- Undoable
-		end
-		cleanup.ReplaceEntity(self, corpse) -- Delete on cleanup
-		
-		-- On fire
-		if self:IsOnFire() then
-			if !self.Immune_Fire then -- Don't darken the corpse if we are immune to fire!
-				corpse:SetColor(colorGrey)
-				//corpse:SetMaterial("models/props_foliage/tree_deciduous_01a_trunk")
+	for i = 0, corpse:GetPhysicsObjectCount() - 1 do
+		local phys = corpse:GetPhysicsObjectNum(i)
+			if IsValid(phys) then
+				phys:Wake()
+				phys:AddVelocity(VectorRand() * math.Rand(64, 128))
+				phys:AddAngleVelocity(VectorRand() * math.Rand(60, 140))
 			end
 		end
-		
-		-- Dissolve
-		if (bit.band(self.SavedDmgInfo.type, DMG_DISSOLVE) != 0) or (IsValid(self.SavedDmgInfo.inflictor) && self.SavedDmgInfo.inflictor:GetClass() == "prop_combine_ball") then
-			corpse:Dissolve(0, 1)
-		end
-		
-		-- Bone and Angle
-		-- If it's a bullet, it will use localized velocity on each bone depending on how far away the bone is from the dmg position
-		local useLocalVel = (bit.band(self.SavedDmgInfo.type, DMG_BULLET) != 0 and self.SavedDmgInfo.pos != defPos) or false
-		local dmgForce = (self.SavedDmgInfo.force / 40) + self:GetMoveVelocity() + self:GetVelocity()
-		if self.DeathAnimationCodeRan then
-			useLocalVel = false
-			dmgForce = self:GetGroundSpeedVelocity()
-		end
-		local totalSurface = 0
-		local physCount = corpse:GetPhysicsObjectCount()
-		for childNum = 0, physCount - 1 do -- 128 = Bone Limit
-			local childPhysObj = corpse:GetPhysicsObjectNum(childNum)
-			if IsValid(childPhysObj) then
-				totalSurface = totalSurface + childPhysObj:GetSurfaceArea()
-				local childPhysObj_BonePos, childPhysObj_BoneAng = self:GetBonePosition(corpse:TranslatePhysBoneToBone(childNum))
-				if childPhysObj_BonePos then
-					if self.DeathCorpseSetBoneAngles then childPhysObj:SetAngles(childPhysObj_BoneAng) end
-					childPhysObj:SetPos(childPhysObj_BonePos)
-					if self.DeathCorpseApplyForce then
-						childPhysObj:SetVelocity(dmgForce / math_max(1, (useLocalVel and childPhysObj_BonePos:Distance(self.SavedDmgInfo.pos) / 12) or 1))
-					end
-				-- If it's 1, then it's likely a regular physics model with no bones
-				elseif physCount == 1 then
-					if self.DeathCorpseApplyForce then
-						childPhysObj:SetVelocity(dmgForce / math_max(1, (useLocalVel and corpse:GetPos():Distance(self.SavedDmgInfo.pos) / 12) or 1))
-					end
-				end
-			end
-		end
-		
-		-- Health & stink system
-		if corpse:Health() <= 0 then
-			local hpCalc = totalSurface / 60
-			corpse:SetMaxHealth(hpCalc)
-			corpse:SetHealth(hpCalc)
-		end
-		VJ.Corpse_AddStinky(corpse, true)
-		
-		if IsValid(self.WeaponEntity) then corpse.ChildEnts[#corpse.ChildEnts + 1] = self.WeaponEntity end
-		if self.DeathCorpseFade then corpse:Fire(corpse.FadeCorpseType, nil, self.DeathCorpseFade) end
-		if vj_npc_corpse_fade:GetInt() == 1 then corpse:Fire(corpse.FadeCorpseType, nil, vj_npc_corpse_fadetime:GetInt()) end
-		self:OnCreateDeathCorpse(dmginfo, hitgroup, corpse)
-		if corpse:IsFlagSet(FL_DISSOLVING) then
-			if IsValid(self.WeaponEntity) then
-				self.WeaponEntity:Dissolve(0, 1)
-			end
-			if corpse.ChildEnts then
-				for _, child in ipairs(corpse.ChildEnts) do
-					child:Dissolve(0, 1)
-				end
-			end
-		end
-		corpse:CallOnRemove("vj_" .. corpse:EntIndex(), function(ent, childPieces)
-			for _, child in ipairs(childPieces) do
-				if IsValid(child) then
-					if child:GetClass() == "prop_ragdoll" then -- Make ragdolls fade
-						child:Fire("FadeAndRemove")
-					else
-						child:Fire("kill")
-					end
-				end
-			end
-		end, corpse.ChildEnts)
-
-		timer.Create("AdvisorCorpseSeizure_" .. corpse:EntIndex(), 0.08, 64, function()
-			if !IsValid(corpse) then
-				timer.Remove("AdvisorCorpseSeizure_" .. corpse:EntIndex())
-				return
-			end
-
-			local boneCount = corpse:GetBoneCount()
-			if !boneCount or boneCount <= 0 then return end
-
-			for i = 0, corpse:GetPhysicsObjectCount() - 1 do
-				local phys = corpse:GetPhysicsObjectNum(i)
-
-				if IsValid(phys) then
-					phys:Wake()
-					phys:AddVelocity(VectorRand() * math.Rand(10, 40))
-					phys:AddAngleVelocity(VectorRand() * math.Rand(300, 600))
-				end
-			end
-		end)
-
-		hook.Call("CreateEntityRagdoll", nil, self, corpse)
-		return corpse
-	else
-		if IsValid(self.WeaponEntity) then self.WeaponEntity:Remove() end -- Remove dropped weapon
-		-- Remove child entities | No fade effects as it will look weird, remove it instantly!
-		if self.DeathCorpse_ChildEnts then
-			for _, child in ipairs(self.DeathCorpse_ChildEnts) do
-				child:Remove()
-			end
-		end
-	end
+	end)
 end

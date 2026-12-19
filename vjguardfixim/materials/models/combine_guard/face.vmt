@@ -4,7 +4,6 @@
 	"$basetexture" "models/Combine_Guard/face"
 	"$surfaceprop" "flesh"
 	"$nodecal" 1
-	"$surfaceprop" "flesh"
 	"$bumpmap" "models/Combine_Guard/face_n"
 	$halflambert 1
 	$detail "detail/organic_detail_06"

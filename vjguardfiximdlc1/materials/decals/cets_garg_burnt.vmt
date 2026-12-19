@@ -1,7 +1,10 @@
 "LightmappedGeneric"
 {
+	// Original shader: DecalBaseTimesLightmapAlphaBlend
 	"$translucent" 1
-	"$basetexture" "decals/cets_garg_burnt"
+	"$basetexture" "Decals/burn02a"
 	"$decal" 1
-	"$decalscale" 	0.4
+	"$decalscale" 1
+	"$vertexcolor" "1"
+	"$vertexalpha" "1"
 }

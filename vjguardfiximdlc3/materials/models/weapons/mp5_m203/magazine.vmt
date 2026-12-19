@@ -3,7 +3,8 @@ VertexLitGeneric
 	"$baseTexture" "models\weapons\mp5_m203\magazine"
 	"$bumpmap" "models\weapons\mp5_m203\magazine_normal"
 	"$phong" "1"
-	"$phongexponent" "45"
-	"$phongboost"	"2"
-	"$phongfresnelranges"	"[.2 4 1]"
+	"$phongboost" ".7"
+	"$phongexponent" 9
+	"$phongalbedotint" "1"								
+	"$phongfresnelranges"	"[.1 5 1]"
 }

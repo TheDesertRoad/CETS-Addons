@@ -132,6 +132,13 @@ ENT.SoundTbl_Death = {
 	"npc/zombine/zombine_die1.wav",
 	"npc/zombine/zombine_die2.wav",
 }
+
+ENT.ReleaseHead = false
+
+ENT.HeadcrabZombie_HeadcrabBodygroup = 1
+ENT.HeadcrabZombie_TorsoHeadcrabBodygroup = 1
+
+ENT.HeadcrabZombie_HeadcrabClass = "npc_armorhead_vj_cets"
 ---------------------------------------------------------------------------------------------------------------------------------------------
 function ENT:CustomOnInitialize()
 	self:SetSpawnEffect(true)
@@ -221,6 +228,44 @@ function ENT:OnThink()
 	self:SetColor(Color(value, value, value, 255))
 end
 ---------------------------------------------------------------------------------------------------------------------------------------------
+function ENT:CustomOnTakeDamage_BeforeDamage(dmginfo, hitgroup)
+	if not dmginfo then return end
+
+	if hitgroup == HITGROUP_HEAD then
+		self.HeadcrabZombie_LastDamageWasHead = true
+	else
+		self.HeadcrabZombie_LastDamageWasHead = false
+	end
+
+	if hitgroup == HITGROUP_HEAD && dmginfo:GetDamage() > 0 then
+		dmginfo:ScaleDamage(0.33)
+
+		local effectdata = EffectData()
+		effectdata:SetOrigin(dmginfo:GetDamagePosition())
+		util.Effect("inflator_magic", effectdata)
+		VJ_EmitSound("npc/antlion/shell_impact1.wav")
+	end
+
+	if dmginfo:GetDamage() >= self:GetMaxHealth() then
+		self.HeadcrabZombie_WasBodyDamage = false
+	else
+		self.HeadcrabZombie_WasBodyDamage = true
+	end
+
+	local damageType = dmginfo:GetDamageType()
+	local requiredTypes = bit.bor(DMG_SLASH, DMG_CRUSH)
+
+	if bit.band(damageType, requiredTypes) ~= requiredTypes then return end
+	if bit.band(damageType, DMG_REMOVENORAGDOLL) ~= 0 then return end
+
+	local currentHealth = self:Health()
+	local maxHealth = math.max(self:GetMaxHealth(), 1)
+	local incomingDamage = dmginfo:GetDamage()
+
+	if incomingDamage < currentHealth then return end
+	if math.min(1, incomingDamage / maxHealth) <= 0.5 then return end
+end
+---------------------------------------------------------------------------------------------------------------------------------------------
 function ENT:OnDeathWeaponDrop(dmginfo, hitgroup, wepEnt)
 	wepEnt:Remove()
 	self:CreateGibEntity("physics_prop", "models/weapons/w_ishotgun.mdl", {CollisionDecal=false, Pos=self:LocalToWorld(Vector(0, 0, 20))})
@@ -233,22 +278,76 @@ function ENT:OnDeathWeaponDrop(dmginfo, hitgroup, wepEnt)
 	end
 end
 ---------------------------------------------------------------------------------------------------------------------------------------------
-function ENT:CustomOnKilled(dmginfo,hitgroup)
-	local Crabdrop = math.random(1, 3)
+function ENT:CustomOnKilled(dmginfo,hitgroup,corpseEnt)
+	self:StopSound("npc/zombie/moan_loop1.wav")
+	if self.HeadcrabZombie_DeathHandled then return end
+	self.HeadcrabZombie_DeathHandled = true
 
-	if Crabdrop == 1 then
-		self:SetBodygroup(1,1)
-	end 
+	if self.HeadcrabZombie_LastDamageWasHead then
+		local bodygroup = self.HeadcrabZombie_HeadcrabBodygroup or 1
 
-	if Crabdrop == 3 then
-	if dmginfo:IsDamageType(DMG_BLAST) or self:IsOnFire() then return false end
-		self:SetBodygroup(1,0)
-		self.Headcrab = ents.Create("npc_armorhead_vj_cets")
-		self.Headcrab:SetPos(self:GetPos()+ self:GetRight()*0  + self:GetForward()*-5 + self:GetUp()*50)
-		self.Headcrab:SetAngles(self:GetAngles())
-		self.Headcrab:Spawn()
-		self.Headcrab:Activate() 
-		self.Headcrab:SetOwner(self)
-		self:SetGroundEntity(NULL)
+		if self:GetNumBodyGroups() > bodygroup then
+			self:SetBodygroup(bodygroup, 0)
+		end
+
+		local crabRag = ents.Create("prop_ragdoll")
+		if IsValid(crabRag) then
+			crabRag:SetPos(self:GetPos() + self:GetForward() * -5 + self:GetUp() * 50)
+			crabRag:SetAngles(self:GetAngles())
+			crabRag:SetOwner(self)
+			crabRag:SetModel("models/Zombie/headcrabarmored.mdl")
+			crabRag:SetCollisionGroup(COLLISION_GROUP_DEBRIS)
+			crabRag:Spawn()
+			crabRag:Activate()
+			self.Headcrab = crabRag
+
+			local impactDirection = dmginfo:GetDamageForce()
+
+			if impactDirection:LengthSqr() > 0 then
+				impactDirection:Normalize()
+			else
+				impactDirection = self:GetForward()
+			end
+
+			for i = 0, crabRag:GetPhysicsObjectCount() - 1 do
+				local phys = crabRag:GetPhysicsObjectNum(i)
+
+				if IsValid(phys) then
+					phys:Wake()
+
+					local velocity = impactDirection * math.Rand(128, 256)
+					velocity.z = velocity.z + math.Rand(128, 256)
+
+					phys:AddVelocity(velocity)
+					phys:AddAngleVelocity(VectorRand() * math.Rand(128, 256))
+				end
+			end
+		end
 	end
+
+	if not dmginfo then return end
+
+	local damageType = dmginfo:GetDamageType()
+	if hitgroup == HITGROUP_HEAD then return end
+
+	local bodygroup = self.HeadcrabZombie_HeadcrabBodygroup or 1
+
+	if self.HeadcrabZombie_WasBodyDamage == false then return end
+
+	if self:GetNumBodyGroups() > bodygroup then
+		self:SetBodygroup(bodygroup, 0)
+	end
+
+	local crabClass = self.HeadcrabZombie_HeadcrabClass
+	local crab = ents.Create(crabClass)
+	if IsValid(crab) then
+		crab:SetPos(self:GetPos() + self:GetForward() * -5 + self:GetUp() * 50)
+		crab:SetAngles(self:GetAngles())
+		crab:SetOwner(self)
+		crab:Spawn()
+		crab:Activate()
+		self.Headcrab = crab
+	end
+
+	self:SetGroundEntity(NULL)
 end

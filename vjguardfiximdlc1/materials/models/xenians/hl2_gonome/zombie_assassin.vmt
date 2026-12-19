@@ -12,9 +12,13 @@ VertexLitGeneric
 
 	$halflambert 1
 
-	//"$selfillum" 1
+	"$selfillum" 1
+	"$selfillumtint" "[1 1 1]"
 
-	// Use separate self-illum mask on Pre DX9 hardware
+	// Subtle pulse helper variable (oscillates around 1.0)
+	"$pulseScale" "1"
+
+	// Use separate self-illum mask on DX9+ hardware
 	">=dx90_20b"
 	{
 		"$baseTexture" 		"models/xenians/hl2_gonome/zombie_assassin"
@@ -32,4 +36,20 @@ VertexLitGeneric
 	"$rimlight" "1"
 	"$rimlightexponent" "20"
 	"$rimlightboost" "2"
+
+	"Proxies"
+	{
+		"Sine"
+		{
+			"sineperiod" "5"
+			"sinemin"    "0.5"
+			"sinemax"    "3"
+			"resultVar"  "$pulseScale"
+		}
+		"Equals"
+		{
+			"srcVar1"   "$pulseScale"
+			"resultVar" "$selfillumtint"
+		}
+	}
 }

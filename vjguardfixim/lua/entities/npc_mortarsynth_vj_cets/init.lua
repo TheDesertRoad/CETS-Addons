@@ -100,6 +100,9 @@ ENT.SoundTbl_Pain = {
 ENT.SoundTbl_RangeAttack = {"npc/mortar/laser_fire.wav"}
 
 ENT.SoundTbl_Death = {"npc/roller/mine/rmine_tossed1.wav"}
+ENT.EnemyPreferredDistance = 700 -- Desired distance from enemy
+ENT.EnemyDistanceUpdateInterval = 0.75
+ENT.EnemyDistanceHeightOffset = 150 -- Height above enemy's center
 ---------------------------------------------------------------------------------------------------------------------------------------------
 function ENT:Init()
 	self:SetSpawnEffect(true)

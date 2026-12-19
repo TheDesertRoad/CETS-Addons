@@ -46,7 +46,8 @@ ENT.HasGrenadeAttack = true -- Should the SNPC have a grenade attack?
 ENT.AnimTbl_GrenadeAttack = {"grenthrow"}
 ENT.GrenadeAttackAttachment = "anim_attachment_LH"
 ENT.GrenadeAttackEntity = "obj_vj_cets_extractor" -- The entity that the SNPC throws | Half Life 2 Grenade: "npc_grenade_frag"
-ENT.ThrowGrenadeChance = 2 -- Chance that it will throw the grenade | Set to 1 to throw all the time
+ENT.ThrowGrenadeChance = 1 -- Chance that it will throw the grenade | Set to 1 to throw all the time
+ENT.NumGrenades = 5
 
 ENT.FootStepTimeRun = 0.3
 ENT.FootStepTimeWalk = 0.5
@@ -277,15 +278,34 @@ ENT.NextDance = 0
 function ENT:Init()
 	self:SetSpawnEffect(true)
 	self:Give("weapon_vj_cets_ar2")
-end
----------------------------------------------------------------------------------------------------------------------------------------------
-function ENT:CustomOnInitialize()
+	self.GrenadesThrown = 0
+
 	self.BlackAmount = 0
 	self.ColValue = 0
 end
 ---------------------------------------------------------------------------------------------------------------------------------------------
+function ENT:CustomOnInitialize()
+
+end
+---------------------------------------------------------------------------------------------------------------------------------------------
 function ENT:Controller_IntMsg(ply, controlEnt)
 	ply:ChatPrint("ALT (walk key)")
+end
+---------------------------------------------------------------------------------------------------------------------------------------------
+function ENT:OnGrenadeAttack(status, overrideEnt, landDir)
+	if status == "Init" and self.GrenadesThrown >= self.NumGrenades then
+		return true
+	end
+end
+---------------------------------------------------------------------------------------------------------------------------------------------
+function ENT:OnGrenadeAttackExecute(status, grenade, overrideEnt, landDir, landingPos)
+	if status == "PostSpawn" and IsValid(grenade) then
+		self.GrenadesThrown = self.GrenadesThrown + 1
+
+		if self.GrenadesThrown >= self.NumGrenades then
+			self.HasGrenadeAttack = false
+		end
+	end
 end
 ---------------------------------------------------------------------------------------------------------------------------------------------
 function ENT:CustomOnThink(dmginfo)
@@ -309,7 +329,6 @@ function ENT:CustomOnTakeDamage_AfterDamage(dmginfo, hitgroup)
 end
 ---------------------------------------------------------------------------------------------------------------------------------------------
 function ENT:OnPlayCreateSound(sdData, sdFile)
-
 	if !( (VJ_HasValue(self.SoundTbl_Pain, sdFile) && !VJ_HasValue(self.SoundTbl_Hurt, sdFile)) or VJ_HasValue(DefaultSoundTbl_MedicAfterHeal, sdFile) or VJ_HasValue(self.DefaultSoundTbl_MeleeAttack, sdFile) or VJ_HasValue(self.SoundTbl_NovaProspektIdle, sdFile)  ) then
 
 		self:EmitSound(table.Random(self.SoundTbl_RadioOn),90,math.random(85, 115))

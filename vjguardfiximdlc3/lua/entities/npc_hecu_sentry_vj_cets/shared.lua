@@ -1,4 +1,4 @@
-ENT.Base 			= "npc_vj_creature_base"
+ENT.Base 			= "npc_engi_sentry_vj_cets"
 ENT.Type 			= "ai"
 ENT.PrintName 		= "HECU Sentry"
 ENT.Author 			= "VALVe"
@@ -9,79 +9,69 @@ function ENT:PhysicsCollide(data, physobj) end
 ---------------------------------------------------------------------------------------------------------------------------------------------
 function ENT:PhysicsUpdate(physobj) end
 ---------------------------------------------------------------------------------------------------------------------------------------------
-local laserMaterial = Material("sprites/baku_burntcer_smoke")
-local spriteMaterial = Material("sprites/blueglow2")
+local laserMaterial = Material("effects/redlaser1.vmt")
+local laserPointMaterial = Material("effects/redflare_cets.vmt")
 
-local LASERON = true
-local LASERFLASHRATE = 0.2
-local LASERFLASHTIMER = 0
+local LASER_WIDTH = 1.5
+local LASER_DISTANCE = 99999
+local LASER_POINT_SIZE = 6
+local LASER_START_SIZE = 16
 ---------------------------------------------------------------------------------------------------------------------------------------------
-hook.Add( "OnEntityCreated", "TurretCreated", function( ent )
-	if ( ent:GetClass() == "npc_hecu_sentry_vj_cets" ) then
-		ent:SetCycle(0.5)
+local function DrawLaser(HECUturret)
+	if not IsValid(HECUturret) then
+		return
 	end
-end)
----------------------------------------------------------------------------------------------------------------------------------------------
-local function DrawLaser(attachment, color, turret)
-	local startPos = attachment.Pos
-	local endPos = startPos + (attachment.Ang:Forward() * 99999)
-	
+
+	local startIndex = HECUturret:LookupAttachment("laser")
+
+	if startIndex == 0 then
+		return
+	end
+
+	local startAttachment = HECUturret:GetAttachment(startIndex)
+
+	if not startAttachment then
+		return
+	end
+
+	local startEyeIndex = HECUturret:LookupAttachment("laser")
+
+	if startEyeIndex == 0 then
+		return
+	end
+
+	local startEyeAttachment = HECUturret:GetAttachment(startEyeIndex)
+
+	if not startEyeAttachment then
+		return
+	end
+
+	local startEyePos = startEyeAttachment.Pos
+
+	local startPos = startAttachment.Pos
+	local endPos = startPos + startAttachment.Ang:Forward() * LASER_DISTANCE
+
 	local tr = util.TraceLine({
 		start = startPos,
 		endpos = endPos,
-		filter = {turret}
+		filter = {HECUturret},
+		mask = MASK_SHOT
 	})
 
+	endPos = tr.HitPos
+
 	render.SetMaterial(laserMaterial)
-	render.DrawBeam(startPos, tr.HitPos, 1, 0, 5, color)
+	render.DrawBeam(startPos, endPos, LASER_WIDTH, 0, 1, Color(255, 32, 32, 128))
 
 	if tr.Hit then
-		render.SetMaterial(spriteMaterial)
-		render.DrawSprite(tr.HitPos, 16, 16, Color(255, 0, 0, 255))
+		render.SetMaterial(laserPointMaterial)
+		render.DrawSprite(tr.HitPos,LASER_POINT_SIZE, LASER_POINT_SIZE, Color(255, 0, 0, 128))
 	end
 end
+
 ---------------------------------------------------------------------------------------------------------------------------------------------
-local function DrawGroundTurretLaser(turret)
-	if not IsValid(turret) then return end
-	if turret:GetCycle() == 0 and turret:GetSequence() == 0 then return end
-
-	local attachmentIndex = turret:LookupAttachment("laser")
-	if attachmentIndex == 0 then return end
-	
-	local attachment = turret:GetAttachment(attachmentIndex)
-	if not attachment then return end
-
-	local seq = turret:GetSequence()
-	local lc = Color(0, 0, 0, 0)
-		LASERON = true
-		lc = Color(255, 0, 0, 64)
-	
-	if LASERON then
-		DrawLaser(attachment, lc, turret)
-	end	
-end
----------------------------------------------------------------------------------------------------------------------------------------------
-local function DrawGroundTurretLaser1(turret)
-	if not IsValid(turret) then return end
-
-	local attachmentIndex = turret:LookupAttachment("laser")
-	if attachmentIndex == 0 then return end
-	
-	local attachment = turret:GetAttachment(attachmentIndex)
-	if not attachment then return end
-
-	local seq = turret:GetSequence()
-	local lc = Color(0, 0, 0, 0)
-	LASERON = true
-	lc = Color(100, 220, 255, 64)
-	
-	if LASERON then
-		DrawLaser1(attachment, lc, turret)
-	end	
-end
----------------------------------------------------------------------------------------------------------------------------------------------
-hook.Add("PostDrawTranslucentRenderables", "DrawTurretLaser", function()
-	for _, turret in ipairs(ents.FindByClass("npc_hecu_sentry_vj_cets")) do
-		DrawGroundTurretLaser(turret)
-	end  
+hook.Add("PostDrawTranslucentRenderables", "DrawCETSTurretLaser_HECU", function()
+	for _, HECUturret in ipairs(ents.FindByClass("npc_hecu_sentry_vj_cets")) do
+		DrawLaser(HECUturret)
+	end
 end)

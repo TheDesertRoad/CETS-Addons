@@ -67,25 +67,25 @@ function ENT:OnMeleeAttackExecute(status, ent, isProp)
 			effects.BeamRingPoint(self:GetPos() +Vector(0, 0, 5), 0.6, 2, 700, 16, 0, Color(255, 130, 255))
 			effects.BeamRingPoint(self:GetPos() +Vector(0, 0, 5), 0.6, 2, 300, 32, 0, Color(255, 130, 255))
 
-			VJ.ApplyRadiusDamage(self, self, self:GetPos(), 400, 15, self.MeleeAttackDamageType, true, true, {DisableVisibilityCheck=true, Force=30})
+			VJ.ApplyRadiusDamage(self, self, self:GetPos(), 200, 15, self.MeleeAttackDamageType, true, true, {DisableVisibilityCheck=true, Force=30})
 
 		elseif alliesNum == 1 then
 			effects.BeamRingPoint(self:GetPos() +Vector(0, 0, 5), 0.6, 2, 700, 16, 0, Color(255, 100, 255))
 			effects.BeamRingPoint(self:GetPos() +Vector(0, 0, 5), 0.6, 2, 300, 32, 0, Color(255, 100, 255))
 
-			VJ.ApplyRadiusDamage(self, self, self:GetPos(), 400, 30, self.MeleeAttackDamageType, true, true, {DisableVisibilityCheck=true, Force=60})
+			VJ.ApplyRadiusDamage(self, self, self:GetPos(), 250, 30, self.MeleeAttackDamageType, true, true, {DisableVisibilityCheck=true, Force=60})
 
 		elseif alliesNum == 2 then
 			effects.BeamRingPoint(self:GetPos() +Vector(0, 0, 5), 0.6, 2, 700, 16, 0, Color(255, 70, 255))
 			effects.BeamRingPoint(self:GetPos() +Vector(0, 0, 5), 0.6, 2, 300, 32, 0, Color(255, 70, 255))
 
-			VJ.ApplyRadiusDamage(self, self, self:GetPos(), 400, 45, self.MeleeAttackDamageType, true, true, {DisableVisibilityCheck=true, Force=90})
+			VJ.ApplyRadiusDamage(self, self, self:GetPos(), 300, 45, self.MeleeAttackDamageType, true, true, {DisableVisibilityCheck=true, Force=90})
 
 		elseif alliesNum == 3 then
 			effects.BeamRingPoint(self:GetPos() +Vector(0, 0, 5), 0.6, 2, 700, 16, 0, Color(230, 40, 255))
 			effects.BeamRingPoint(self:GetPos() +Vector(0, 0, 5), 0.6, 2, 300, 32, 0, Color(230, 40, 255))
 
-			VJ.ApplyRadiusDamage(self, self, self:GetPos(), 400, 60, self.MeleeAttackDamageType, true, true, {DisableVisibilityCheck=true, Force=120})
+			VJ.ApplyRadiusDamage(self, self, self:GetPos(), 350, 60, self.MeleeAttackDamageType, true, true, {DisableVisibilityCheck=true, Force=120})
 
 		elseif alliesNum > 3 then
 			effects.BeamRingPoint(self:GetPos() +Vector(0, 0, 5), 0.6, 2, 700, 16, 0, Color(200, 10, 255))

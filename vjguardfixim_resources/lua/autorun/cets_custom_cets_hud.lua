@@ -1095,6 +1095,10 @@ end
 local LastAuxSprint = false
 ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 hook.Add("Think", "CETS_AuxPower_SprintSound", function()
+	if not GetConVar("cets_cl_custom_aux_sys_hud"):GetBool() then
+		return
+	end
+
 	local ply = LocalPlayer()
 
 	if not IsValid(ply) then
@@ -1656,6 +1660,10 @@ local reserveHUDSlideStart = 0
 
 local reserveHUDMode = nil
 local lastReserveAmmo = -1
+local lastReserveAmmoType = -1
+local lastReserveWeaponClass = nil
+local lastReserveMax = -1
+
 local lastPrimaryReserveChange = CurTime()
 
 local secondaryVisible = false
@@ -1755,8 +1763,8 @@ local PrimaryAmmoIcons = {
 	},
 
 	["GaussEnergy"] = {
-		char = "Q",
-		size = 24
+		char = "J",
+		size = 40
 	},
 
 	["CombineCannon"] = {
@@ -1795,6 +1803,11 @@ local PrimaryAmmoIcons = {
 	},
 
 	["XBowBoltHL1"] = {
+		char = "L",
+		size = 36
+	},
+
+	["ExBow_Arrow_CETS"] = {
 		char = "L",
 		size = 36
 	},
