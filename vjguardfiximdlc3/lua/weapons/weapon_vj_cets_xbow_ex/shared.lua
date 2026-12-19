@@ -17,6 +17,7 @@ SWEP.WorldModel		= "models/weapons/w_hl1_crossbow.mdl"
 SWEP.ReplacementWeapon = false
 SWEP.ViewModelFOV			= 96
 SWEP.DrawCrosshair = true
+SWEP.FiresUnderwater = true
 --------------------------------------------------------------------------------|
 SWEP.VanillaStyleRecoil = {
 	MaxVerticalKick = 6,
