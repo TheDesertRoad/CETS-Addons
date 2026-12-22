@@ -101,11 +101,7 @@ SWEP.NPC_TimeUntilFire = 0.1
 SWEP.NPC_HasSecondaryFire = false -- Can the weapon have a secondary fire?
 --------------------------------------------------------------------------------|
 function SWEP:Init()
-	if GetConVar("sk_cets_ar2scrotums_enable"):GetInt() == 1 then
-		self.NPC_HasSecondaryFire = false
-	else
-		self.NPC_HasSecondaryFire = false
-	end
+	    self.CETS_DefaultIdleAnimation = self.AnimTbl_Idle
 end
 --------------------------------------------------------------------------------|
 function SWEP:DrawHUD()

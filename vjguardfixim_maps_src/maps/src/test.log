@@ -10735,3 +10735,1840 @@ Level flags = 1
 Total triangle count: 498
 Writing d:\juegos\steam\steamapps\common\garrysmod\garrysmod\addons\vjguardfixim_maps_src\maps\src\test.bsp
 0 seconds elapsed
+
+==================================================================
+Date: 2026-12-20 02:55:31
+D:\Juegos\Steam\steamapps\common\GarrysMod\bin\win64\vbsp++.exe -allowdynamicasstatic -notjunc -game D:\Juegos\Steam\steamapps\common\GarrysMod\garrysmod d:\juegos\steam\steamapps\common\garrysmod\garrysmod\addons\vjguardfixim_maps_src\maps\src\test
+==================================================================
+CPU: AMD Ryzen 7 2700 Eight-Core Processor (16 threads)
+---------------
+gamedir: D:\Juegos\Steam\steamapps\common\GarrysMod\garrysmod\
+---------------
+Loading d:\juegos\steam\steamapps\common\garrysmod\garrysmod\addons\vjguardfixim_maps_src\maps\src\test.vmf
+Locating GameData file 'garrysmod.fgd'...
+Parsing GameData file D:\Juegos\Steam\steamapps\common\GarrysMod\bin\garrysmod.fgd
+Parsing GameData file D:\Juegos\Steam\steamapps\common\GarrysMod\bin\base.fgd
+Parsing GameData file D:\Juegos\Steam\steamapps\common\GarrysMod\bin\halflife2.fgd
+Parsing GameData file D:\Juegos\Steam\steamapps\common\GarrysMod\bin\base.fgd
+fixing up env_cubemap materials on brush sides...
+FloodEntities...
+FloodEntities...
+Processing areas...done (0)
+Building Faces...done (0)
+Chop Details...done (0)
+Find Visible Detail Sides...done (0)
+Merging details...done (0)
+FixTjuncs...
+PruneNodes...
+WriteBSP...
+done (0)
+writing d:\juegos\steam\steamapps\common\garrysmod\garrysmod\addons\vjguardfixim_maps_src\maps\src\test.prt...
+Building visibility clusters...
+done (0)
+Generating blank default cubemaps...
+Generating blank default cubemaps...
+Emitted 15 brushes and 102 brushsides
+Finding displacement neighbors...
+Finding lightmap sample positions...
+Building Physics collision data...
+done (0) (8008 bytes)
+Emitting static props...
+Placing detail props : 0...1...2...3...4...5...6...7...8...9...10
+Compacting texture/material tables...
+Reduced 100 texinfos to 46
+Reduced 10 texdatas to 8 (231 bytes to 179)
+Writing d:\juegos\steam\steamapps\common\garrysmod\garrysmod\addons\vjguardfixim_maps_src\maps\src\test.bsp
+0 seconds elapsed
+
+==================================================================
+Date: 2026-12-20 02:55:33
+D:\Juegos\Steam\steamapps\common\GarrysMod\bin\win64\vvis++.exe -fast -game D:\Juegos\Steam\steamapps\common\GarrysMod\garrysmod d:\juegos\steam\steamapps\common\garrysmod\garrysmod\addons\vjguardfixim_maps_src\maps\src\test
+==================================================================
+CPU: AMD Ryzen 7 2700 Eight-Core Processor (16 threads)
+CPU supports AVX2
+reading d:\juegos\steam\steamapps\common\garrysmod\garrysmod\addons\vjguardfixim_maps_src\maps\src\test.bsp
+reading d:\juegos\steam\steamapps\common\garrysmod\garrysmod\addons\vjguardfixim_maps_src\maps\src\test.prt
+  40 portalclusters
+  87 numportals
+BasePortalVis:       0...1...2...3...4...5...6...7...8...9...10 (0.0 s)
+Optimized: 6 visible clusters (0.38%)
+Total clusters visible: 1582
+Average clusters visible: 39
+Building PAS...
+Average clusters audible: 40
+visdatasize:724  compressed from 640
+writing d:\juegos\steam\steamapps\common\garrysmod\garrysmod\addons\vjguardfixim_maps_src\maps\src\test.bsp
+0 seconds elapsed
+
+==================================================================
+Date: 2026-12-20 02:55:33
+D:\Juegos\Steam\steamapps\common\GarrysMod\bin\win64\vrad++.exe -bounce 2 -noextra -game D:\Juegos\Steam\steamapps\common\GarrysMod\garrysmod d:\juegos\steam\steamapps\common\garrysmod\garrysmod\addons\vjguardfixim_maps_src\maps\src\test -StaticPropLighting -StaticPropPolys -textureshadows -ambientocclusion -extrasoft -propalpha
+==================================================================
+---------------
+gamedir: D:\Juegos\Steam\steamapps\common\GarrysMod\garrysmod\
+---------------
+CPU: AMD Ryzen 7 2700 Eight-Core Processor (16 threads)
+	Checking GPU: Radeon RX 5500 XT (discrete), Vulkan 1.4.315, driver 2.0.353
+	rejected, missing VK_KHR_acceleration_structure
+GPU: no usable device, falling back to the CPU
+Compiling in LDR mode
+Reading texlights from 'lights.rad'...
+51 texlights parsed
+Loading d:\juegos\steam\steamapps\common\garrysmod\garrysmod\addons\vjguardfixim_maps_src\maps\src\test.bsp
+0 props added to raytrace
+184 faces
+12 fake patch planes
+470172 square feet [67704904.00 square inches]
+1 Displacements
+29127 Square Feet [4194308.00 Square Inches]
+FindNeighbors:       0...1...2...3...4...5...6...7...8...9...10 (0.0 s)
+184 patches before subdivision
+8972 patches after subdivision
+CreateDirectLights...
+BuildLightVisibility: 0...1...2...3...4...5...6...7...8...9...10 (0.0 s)
+0 lights, 0 styled (0.01 s)
+BuildFacelights:     0...1...2...3...4...5...6...7...8...9...10 (0.0 s)
+BuildVisLeafs:       0...1...2...3...4...5...6...7...8...9...10 (0.0 s)
+transfers 140582, max 177
+transfer lists:   1.1 megs
+Bounce  1 added RGB(0, 0, 0)
+BounceLight: 0.0 s
+Build Patch/Sample Hash Table(s).....Done<0.0022 sec>
+FinalLightFace:      0...1...2...3...4...5...6...7...8...9...10 (0.1 s)
+FinalLightFace Done
+Setting up leaf ambient computation...
+0 of 0 (0% of) surface lights went in leaf ambient cubes.
+ComputeLeafAmbient:  0...1...2...3...4...5...6...7...8...9...10 (0.1 s)
+Writing leaf ambient...done
+Ready to Finish
+
+Object names       Objects/Maxobjs  Fullness 
+------------       ---------------  -------- 
+entities                11/65536    ( 0.0%) 
+models                   6/4096     ( 0.1%) 
+brushes                 15/65536    ( 0.0%) 
+brushsides             102/655350   ( 0.0%) 
+planes                 184/65536    ( 0.3%) 
+vertexes               289/65536    ( 0.4%) 
+nodes                  164/65536    ( 0.3%) 
+texinfos                46/32768    ( 0.1%) 
+texdata                  8/8192     ( 0.1%) 
+dispinfos                1/16384    ( 0.0%) 
+faces                  184/65536    ( 0.3%) 
+hdr faces                0/65536    ( 0.0%) 
+origfaces               50/65536    ( 0.1%) 
+leaves                 171/65536    ( 0.3%) 
+leaffaces              210/65536    ( 0.3%) 
+leafbrushes             84/65536    ( 0.1%) 
+areas                    2/1024     ( 0.2%) 
+surfedges              753/512000   ( 0.1%) 
+edges                  456/256000   ( 0.2%) 
+leafwaterdata            0/32768    ( 0.0%) 
+primitives               0/32768    ( 0.0%) 
+primverts                0/65536    ( 0.0%) 
+primindices              0/65536    ( 0.0%) 
+cubemapsamples           0/1024     ( 0.0%) 
+overlays                 0/8192     ( 0.0%) 
+vertnormalindices      748/256000   ( 0.3%) 
+visdata                724/16777216 ( 0.0%) 
+entdata               3342/393216   ( 0.8%) 
+LDR ambient table      171/65536    ( 0.3%) 
+HDR ambient table      171/65536    ( 0.3%) 
+LDR worldlights            0       
+HDR worldlights            0       
+LDR lightdata              434036   bytes
+HDR lightdata              0        bytes
+LDR leaf ambient           77      
+HDR leaf ambient           171     
+occluders                  0       
+detail props               0       
+static props               0       
+pakfile                    116391   bytes
+physics                    8008     bytes
+physics terrain            55       bytes
+
+Level flags = 1
+
+Total triangle count: 380
+Writing d:\juegos\steam\steamapps\common\garrysmod\garrysmod\addons\vjguardfixim_maps_src\maps\src\test.bsp
+0 seconds elapsed
+
+==================================================================
+Date: 2026-12-20 02:55:46
+D:\Juegos\Steam\steamapps\common\GarrysMod\bin\win64\vbsp++.exe -allowdynamicasstatic -notjunc -game D:\Juegos\Steam\steamapps\common\GarrysMod\garrysmod d:\juegos\steam\steamapps\common\garrysmod\garrysmod\addons\vjguardfixim_maps_src\maps\src\test
+==================================================================
+CPU: AMD Ryzen 7 2700 Eight-Core Processor (16 threads)
+---------------
+gamedir: D:\Juegos\Steam\steamapps\common\GarrysMod\garrysmod\
+---------------
+Loading d:\juegos\steam\steamapps\common\garrysmod\garrysmod\addons\vjguardfixim_maps_src\maps\src\test.vmf
+Locating GameData file 'garrysmod.fgd'...
+Parsing GameData file D:\Juegos\Steam\steamapps\common\GarrysMod\bin\garrysmod.fgd
+Parsing GameData file D:\Juegos\Steam\steamapps\common\GarrysMod\bin\base.fgd
+Parsing GameData file D:\Juegos\Steam\steamapps\common\GarrysMod\bin\halflife2.fgd
+Parsing GameData file D:\Juegos\Steam\steamapps\common\GarrysMod\bin\base.fgd
+fixing up env_cubemap materials on brush sides...
+FloodEntities...
+FloodEntities...
+Processing areas...done (0)
+Building Faces...done (0)
+Chop Details...done (0)
+Find Visible Detail Sides...done (0)
+Merging details...done (0)
+FixTjuncs...
+PruneNodes...
+WriteBSP...
+done (0)
+writing d:\juegos\steam\steamapps\common\garrysmod\garrysmod\addons\vjguardfixim_maps_src\maps\src\test.prt...
+Building visibility clusters...
+done (0)
+Generating blank default cubemaps...
+Generating blank default cubemaps...
+Emitted 15 brushes and 102 brushsides
+Finding displacement neighbors...
+Finding lightmap sample positions...
+Building Physics collision data...
+done (0) (8008 bytes)
+Emitting static props...
+Placing detail props : 0...1...2...3...4...5...6...7...8...9...10
+Compacting texture/material tables...
+Reduced 100 texinfos to 46
+Reduced 10 texdatas to 8 (231 bytes to 179)
+Writing d:\juegos\steam\steamapps\common\garrysmod\garrysmod\addons\vjguardfixim_maps_src\maps\src\test.bsp
+0 seconds elapsed
+
+==================================================================
+Date: 2026-12-20 02:55:46
+D:\Juegos\Steam\steamapps\common\GarrysMod\bin\win64\vvis++.exe -fast -game D:\Juegos\Steam\steamapps\common\GarrysMod\garrysmod d:\juegos\steam\steamapps\common\garrysmod\garrysmod\addons\vjguardfixim_maps_src\maps\src\test
+==================================================================
+CPU: AMD Ryzen 7 2700 Eight-Core Processor (16 threads)
+CPU supports AVX2
+reading d:\juegos\steam\steamapps\common\garrysmod\garrysmod\addons\vjguardfixim_maps_src\maps\src\test.bsp
+reading d:\juegos\steam\steamapps\common\garrysmod\garrysmod\addons\vjguardfixim_maps_src\maps\src\test.prt
+  40 portalclusters
+  87 numportals
+BasePortalVis:       0...1...2...3...4...5...6...7...8...9...10 (0.0 s)
+Optimized: 6 visible clusters (0.38%)
+Total clusters visible: 1582
+Average clusters visible: 39
+Building PAS...
+Average clusters audible: 40
+visdatasize:724  compressed from 640
+writing d:\juegos\steam\steamapps\common\garrysmod\garrysmod\addons\vjguardfixim_maps_src\maps\src\test.bsp
+0 seconds elapsed
+
+==================================================================
+Date: 2026-12-20 02:55:46
+D:\Juegos\Steam\steamapps\common\GarrysMod\bin\win64\vrad++.exe -bounce 2 -noextra -game D:\Juegos\Steam\steamapps\common\GarrysMod\garrysmod d:\juegos\steam\steamapps\common\garrysmod\garrysmod\addons\vjguardfixim_maps_src\maps\src\test -StaticPropLighting -StaticPropPolys -textureshadows -ambientocclusion -extrasoft -propalpha
+==================================================================
+---------------
+gamedir: D:\Juegos\Steam\steamapps\common\GarrysMod\garrysmod\
+---------------
+CPU: AMD Ryzen 7 2700 Eight-Core Processor (16 threads)
+	Checking GPU: Radeon RX 5500 XT (discrete), Vulkan 1.4.315, driver 2.0.353
+	rejected, missing VK_KHR_acceleration_structure
+GPU: no usable device, falling back to the CPU
+Compiling in LDR mode
+Reading texlights from 'lights.rad'...
+51 texlights parsed
+Loading d:\juegos\steam\steamapps\common\garrysmod\garrysmod\addons\vjguardfixim_maps_src\maps\src\test.bsp
+0 props added to raytrace
+184 faces
+12 fake patch planes
+470172 square feet [67704904.00 square inches]
+1 Displacements
+29127 Square Feet [4194308.00 Square Inches]
+FindNeighbors:       0...1...2...3...4...5...6...7...8...9...10 (0.0 s)
+184 patches before subdivision
+8972 patches after subdivision
+CreateDirectLights...
+BuildLightVisibility: 0...1...2...3...4...5...6...7...8...9...10 (0.0 s)
+0 lights, 0 styled (0.01 s)
+BuildFacelights:     0...1...2...3...4...5...6...7...8...9...10 (0.0 s)
+BuildVisLeafs:       0...1...2...3...4...5...6...7...8...9...10 (0.0 s)
+transfers 140582, max 177
+transfer lists:   1.1 megs
+Bounce  1 added RGB(0, 0, 0)
+BounceLight: 0.0 s
+Build Patch/Sample Hash Table(s).....Done<0.0018 sec>
+FinalLightFace:      0...1...2...3...4...5...6...7...8...9...10 (0.2 s)
+FinalLightFace Done
+Setting up leaf ambient computation...
+0 of 0 (0% of) surface lights went in leaf ambient cubes.
+ComputeLeafAmbient:  0...1...2...3...4...5...6...7...8...9...10 (0.1 s)
+Writing leaf ambient...done
+Ready to Finish
+
+Object names       Objects/Maxobjs  Fullness 
+------------       ---------------  -------- 
+entities                11/65536    ( 0.0%) 
+models                   6/4096     ( 0.1%) 
+brushes                 15/65536    ( 0.0%) 
+brushsides             102/655350   ( 0.0%) 
+planes                 184/65536    ( 0.3%) 
+vertexes               289/65536    ( 0.4%) 
+nodes                  164/65536    ( 0.3%) 
+texinfos                46/32768    ( 0.1%) 
+texdata                  8/8192     ( 0.1%) 
+dispinfos                1/16384    ( 0.0%) 
+faces                  184/65536    ( 0.3%) 
+hdr faces                0/65536    ( 0.0%) 
+origfaces               50/65536    ( 0.1%) 
+leaves                 171/65536    ( 0.3%) 
+leaffaces              210/65536    ( 0.3%) 
+leafbrushes             84/65536    ( 0.1%) 
+areas                    2/1024     ( 0.2%) 
+surfedges              753/512000   ( 0.1%) 
+edges                  456/256000   ( 0.2%) 
+leafwaterdata            0/32768    ( 0.0%) 
+primitives               0/32768    ( 0.0%) 
+primverts                0/65536    ( 0.0%) 
+primindices              0/65536    ( 0.0%) 
+cubemapsamples           0/1024     ( 0.0%) 
+overlays                 0/8192     ( 0.0%) 
+vertnormalindices      748/256000   ( 0.3%) 
+visdata                724/16777216 ( 0.0%) 
+entdata               3342/393216   ( 0.8%) 
+LDR ambient table      171/65536    ( 0.3%) 
+HDR ambient table      171/65536    ( 0.3%) 
+LDR worldlights            0       
+HDR worldlights            0       
+LDR lightdata              434036   bytes
+HDR lightdata              0        bytes
+LDR leaf ambient           77      
+HDR leaf ambient           171     
+occluders                  0       
+detail props               0       
+static props               0       
+pakfile                    116391   bytes
+physics                    8008     bytes
+physics terrain            55       bytes
+
+Level flags = 1
+
+Total triangle count: 380
+Writing d:\juegos\steam\steamapps\common\garrysmod\garrysmod\addons\vjguardfixim_maps_src\maps\src\test.bsp
+0 seconds elapsed
+
+==================================================================
+Date: 2026-12-20 02:57:35
+D:\Juegos\Steam\steamapps\common\GarrysMod\bin\win64\vbsp++.exe -allowdynamicasstatic -notjunc -game D:\Juegos\Steam\steamapps\common\GarrysMod\garrysmod d:\juegos\steam\steamapps\common\garrysmod\garrysmod\addons\vjguardfixim_maps_src\maps\src\test
+==================================================================
+CPU: AMD Ryzen 7 2700 Eight-Core Processor (16 threads)
+---------------
+gamedir: D:\Juegos\Steam\steamapps\common\GarrysMod\garrysmod\
+---------------
+Loading d:\juegos\steam\steamapps\common\garrysmod\garrysmod\addons\vjguardfixim_maps_src\maps\src\test.vmf
+Locating GameData file 'garrysmod.fgd'...
+Parsing GameData file D:\Juegos\Steam\steamapps\common\GarrysMod\bin\garrysmod.fgd
+Parsing GameData file D:\Juegos\Steam\steamapps\common\GarrysMod\bin\base.fgd
+Parsing GameData file D:\Juegos\Steam\steamapps\common\GarrysMod\bin\halflife2.fgd
+Parsing GameData file D:\Juegos\Steam\steamapps\common\GarrysMod\bin\base.fgd
+fixing up env_cubemap materials on brush sides...
+FloodEntities...
+FloodEntities...
+Processing areas...done (0)
+Building Faces...done (0)
+Chop Details...done (0)
+Find Visible Detail Sides...done (0)
+Merging details...done (0)
+FixTjuncs...
+PruneNodes...
+WriteBSP...
+done (0)
+writing d:\juegos\steam\steamapps\common\garrysmod\garrysmod\addons\vjguardfixim_maps_src\maps\src\test.prt...
+Building visibility clusters...
+done (0)
+Generating blank default cubemaps...
+Generating blank default cubemaps...
+Emitted 15 brushes and 102 brushsides
+Finding displacement neighbors...
+Finding lightmap sample positions...
+Building Physics collision data...
+done (0) (8008 bytes)
+Emitting static props...
+Placing detail props : 0...1...2...3...4...5...6...7...8...9...10
+Compacting texture/material tables...
+Reduced 100 texinfos to 46
+Reduced 10 texdatas to 8 (231 bytes to 179)
+Writing d:\juegos\steam\steamapps\common\garrysmod\garrysmod\addons\vjguardfixim_maps_src\maps\src\test.bsp
+0 seconds elapsed
+
+==================================================================
+Date: 2026-12-20 02:57:35
+D:\Juegos\Steam\steamapps\common\GarrysMod\bin\win64\vvis++.exe -fast -game D:\Juegos\Steam\steamapps\common\GarrysMod\garrysmod d:\juegos\steam\steamapps\common\garrysmod\garrysmod\addons\vjguardfixim_maps_src\maps\src\test
+==================================================================
+CPU: AMD Ryzen 7 2700 Eight-Core Processor (16 threads)
+CPU supports AVX2
+reading d:\juegos\steam\steamapps\common\garrysmod\garrysmod\addons\vjguardfixim_maps_src\maps\src\test.bsp
+reading d:\juegos\steam\steamapps\common\garrysmod\garrysmod\addons\vjguardfixim_maps_src\maps\src\test.prt
+  40 portalclusters
+  87 numportals
+BasePortalVis:       0...1...2...3...4...5...6...7...8...9...10 (0.0 s)
+Optimized: 6 visible clusters (0.38%)
+Total clusters visible: 1582
+Average clusters visible: 39
+Building PAS...
+Average clusters audible: 40
+visdatasize:724  compressed from 640
+writing d:\juegos\steam\steamapps\common\garrysmod\garrysmod\addons\vjguardfixim_maps_src\maps\src\test.bsp
+0 seconds elapsed
+
+==================================================================
+Date: 2026-12-20 02:57:36
+D:\Juegos\Steam\steamapps\common\GarrysMod\bin\win64\vrad++.exe -bounce 2 -noextra -game D:\Juegos\Steam\steamapps\common\GarrysMod\garrysmod d:\juegos\steam\steamapps\common\garrysmod\garrysmod\addons\vjguardfixim_maps_src\maps\src\test -StaticPropLighting -StaticPropPolys -textureshadows -ambientocclusion -extrasoft -propalpha
+==================================================================
+---------------
+gamedir: D:\Juegos\Steam\steamapps\common\GarrysMod\garrysmod\
+---------------
+CPU: AMD Ryzen 7 2700 Eight-Core Processor (16 threads)
+	Checking GPU: Radeon RX 5500 XT (discrete), Vulkan 1.4.315, driver 2.0.353
+	rejected, missing VK_KHR_acceleration_structure
+GPU: no usable device, falling back to the CPU
+Compiling in LDR mode
+Reading texlights from 'lights.rad'...
+51 texlights parsed
+Loading d:\juegos\steam\steamapps\common\garrysmod\garrysmod\addons\vjguardfixim_maps_src\maps\src\test.bsp
+0 props added to raytrace
+184 faces
+12 fake patch planes
+470172 square feet [67704904.00 square inches]
+1 Displacements
+29127 Square Feet [4194308.00 Square Inches]
+FindNeighbors:       0...1...2...3...4...5...6...7...8...9...10 (0.0 s)
+184 patches before subdivision
+8972 patches after subdivision
+CreateDirectLights...
+BuildLightVisibility: 0...1...2...3...4...5...6...7...8...9...10 (0.0 s)
+0 lights, 0 styled (0.01 s)
+BuildFacelights:     0...1...2...3...4...5...6...7...8...9...10 (0.0 s)
+BuildVisLeafs:       0...1...2...3...4...5...6...7...8...9...10 (0.0 s)
+transfers 140582, max 177
+transfer lists:   1.1 megs
+Bounce  1 added RGB(0, 0, 0)
+BounceLight: 0.0 s
+Build Patch/Sample Hash Table(s).....Done<0.0018 sec>
+FinalLightFace:      0...1...2...3...4...5...6...7...8...9...10 (0.1 s)
+FinalLightFace Done
+Setting up leaf ambient computation...
+0 of 0 (0% of) surface lights went in leaf ambient cubes.
+ComputeLeafAmbient:  0...1...2...3...4...5...6...7...8...9...
+==================================================================
+Date: 2026-12-20 02:59:16
+D:\Juegos\Steam\steamapps\common\GarrysMod\bin\win64\vbsp++.exe -allowdynamicasstatic -notjunc -game D:\Juegos\Steam\steamapps\common\GarrysMod\garrysmod d:\juegos\steam\steamapps\common\garrysmod\garrysmod\addons\vjguardfixim_maps_src\maps\src\test
+==================================================================
+CPU: AMD Ryzen 7 2700 Eight-Core Processor (16 threads)
+---------------
+gamedir: D:\Juegos\Steam\steamapps\common\GarrysMod\garrysmod\
+---------------
+Loading d:\juegos\steam\steamapps\common\garrysmod\garrysmod\addons\vjguardfixim_maps_src\maps\src\test.vmf
+Locating GameData file 'garrysmod.fgd'...
+Parsing GameData file D:\Juegos\Steam\steamapps\common\GarrysMod\bin\garrysmod.fgd
+Parsing GameData file D:\Juegos\Steam\steamapps\common\GarrysMod\bin\base.fgd
+Parsing GameData file D:\Juegos\Steam\steamapps\common\GarrysMod\bin\halflife2.fgd
+Parsing GameData file D:\Juegos\Steam\steamapps\common\GarrysMod\bin\base.fgd
+fixing up env_cubemap materials on brush sides...
+FloodEntities...
+FloodEntities...
+Processing areas...done (0)
+Building Faces...done (0)
+Chop Details...done (0)
+Find Visible Detail Sides...done (0)
+Merging details...done (0)
+FixTjuncs...
+PruneNodes...
+WriteBSP...
+done (0)
+writing d:\juegos\steam\steamapps\common\garrysmod\garrysmod\addons\vjguardfixim_maps_src\maps\src\test.prt...
+Building visibility clusters...
+done (0)
+Generating blank default cubemaps...
+Generating blank default cubemaps...
+Emitted 15 brushes and 102 brushsides
+Finding displacement neighbors...
+Finding lightmap sample positions...
+Building Physics collision data...
+done (0) (8008 bytes)
+Emitting static props...
+Placing detail props : 0...1...2...3...4...5...6...7...8...9...10
+Compacting texture/material tables...
+Reduced 100 texinfos to 46
+Reduced 10 texdatas to 8 (231 bytes to 179)
+Writing d:\juegos\steam\steamapps\common\garrysmod\garrysmod\addons\vjguardfixim_maps_src\maps\src\test.bsp
+0 seconds elapsed
+
+==================================================================
+Date: 2026-12-20 02:59:17
+D:\Juegos\Steam\steamapps\common\GarrysMod\bin\win64\vvis++.exe -fast -game D:\Juegos\Steam\steamapps\common\GarrysMod\garrysmod d:\juegos\steam\steamapps\common\garrysmod\garrysmod\addons\vjguardfixim_maps_src\maps\src\test
+==================================================================
+CPU: AMD Ryzen 7 2700 Eight-Core Processor (16 threads)
+CPU supports AVX2
+reading d:\juegos\steam\steamapps\common\garrysmod\garrysmod\addons\vjguardfixim_maps_src\maps\src\test.bsp
+reading d:\juegos\steam\steamapps\common\garrysmod\garrysmod\addons\vjguardfixim_maps_src\maps\src\test.prt
+  40 portalclusters
+  87 numportals
+BasePortalVis:       0...1...2...3...4...5...6...7...8...9...10 (0.0 s)
+Optimized: 6 visible clusters (0.38%)
+Total clusters visible: 1582
+Average clusters visible: 39
+Building PAS...
+Average clusters audible: 40
+visdatasize:724  compressed from 640
+writing d:\juegos\steam\steamapps\common\garrysmod\garrysmod\addons\vjguardfixim_maps_src\maps\src\test.bsp
+0 seconds elapsed
+
+==================================================================
+Date: 2026-12-20 02:59:17
+D:\Juegos\Steam\steamapps\common\GarrysMod\bin\win64\vrad++.exe -bounce 2 -noextra -game D:\Juegos\Steam\steamapps\common\GarrysMod\garrysmod d:\juegos\steam\steamapps\common\garrysmod\garrysmod\addons\vjguardfixim_maps_src\maps\src\test -StaticPropLighting -StaticPropPolys -textureshadows -ambientocclusion -extrasoft -propalpha
+==================================================================
+---------------
+gamedir: D:\Juegos\Steam\steamapps\common\GarrysMod\garrysmod\
+---------------
+CPU: AMD Ryzen 7 2700 Eight-Core Processor (16 threads)
+	Checking GPU: Radeon RX 5500 XT (discrete), Vulkan 1.4.315, driver 2.0.353
+	rejected, missing VK_KHR_acceleration_structure
+GPU: no usable device, falling back to the CPU
+Compiling in LDR mode
+Reading texlights from 'lights.rad'...
+51 texlights parsed
+Loading d:\juegos\steam\steamapps\common\garrysmod\garrysmod\addons\vjguardfixim_maps_src\maps\src\test.bsp
+0 props added to raytrace
+184 faces
+12 fake patch planes
+470172 square feet [67704904.00 square inches]
+1 Displacements
+29127 Square Feet [4194308.00 Square Inches]
+FindNeighbors:       0...1...2...3...4...5...6...7...8...9...10 (0.0 s)
+184 patches before subdivision
+8972 patches after subdivision
+CreateDirectLights...
+BuildLightVisibility: 0...1...2...3...4...5...6...7...8...9...10 (0.0 s)
+0 lights, 0 styled (0.00 s)
+BuildFacelights:     0...1...2...3...4...5...6...7...8...9...10 (0.0 s)
+BuildVisLeafs:       0...1...2...3...4...5...6...7...8...9...10 (0.0 s)
+transfers 140582, max 177
+transfer lists:   1.1 megs
+Bounce  1 added RGB(0, 0, 0)
+BounceLight: 0.0 s
+Build Patch/Sample Hash Table(s).....Done<0.0018 sec>
+FinalLightFace:      0...1...2...3...4...5...6...7...8...9...10 (0.1 s)
+FinalLightFace Done
+Setting up leaf ambient computation...
+0 of 0 (0% of) surface lights went in leaf ambient cubes.
+ComputeLeafAmbient:  0...1...2...3...4...5...6...7...8...9...10 (0.1 s)
+Writing leaf ambient...done
+Ready to Finish
+
+Object names       Objects/Maxobjs  Fullness 
+------------       ---------------  -------- 
+entities                11/65536    ( 0.0%) 
+models                   6/4096     ( 0.1%) 
+brushes                 15/65536    ( 0.0%) 
+brushsides             102/655350   ( 0.0%) 
+planes                 184/65536    ( 0.3%) 
+vertexes               289/65536    ( 0.4%) 
+nodes                  164/65536    ( 0.3%) 
+texinfos                46/32768    ( 0.1%) 
+texdata                  8/8192     ( 0.1%) 
+dispinfos                1/16384    ( 0.0%) 
+faces                  184/65536    ( 0.3%) 
+hdr faces                0/65536    ( 0.0%) 
+origfaces               50/65536    ( 0.1%) 
+leaves                 171/65536    ( 0.3%) 
+leaffaces              210/65536    ( 0.3%) 
+leafbrushes             84/65536    ( 0.1%) 
+areas                    2/1024     ( 0.2%) 
+surfedges              753/512000   ( 0.1%) 
+edges                  456/256000   ( 0.2%) 
+leafwaterdata            0/32768    ( 0.0%) 
+primitives               0/32768    ( 0.0%) 
+primverts                0/65536    ( 0.0%) 
+primindices              0/65536    ( 0.0%) 
+cubemapsamples           0/1024     ( 0.0%) 
+overlays                 0/8192     ( 0.0%) 
+vertnormalindices      748/256000   ( 0.3%) 
+visdata                724/16777216 ( 0.0%) 
+entdata               3390/393216   ( 0.9%) 
+LDR ambient table      171/65536    ( 0.3%) 
+HDR ambient table      171/65536    ( 0.3%) 
+LDR worldlights            0       
+HDR worldlights            0       
+LDR lightdata              434036   bytes
+HDR lightdata              0        bytes
+LDR leaf ambient           77      
+HDR leaf ambient           171     
+occluders                  0       
+detail props               0       
+static props               0       
+pakfile                    116391   bytes
+physics                    8008     bytes
+physics terrain            55       bytes
+
+Level flags = 1
+
+Total triangle count: 380
+Writing d:\juegos\steam\steamapps\common\garrysmod\garrysmod\addons\vjguardfixim_maps_src\maps\src\test.bsp
+0 seconds elapsed
+
+==================================================================
+Date: 2026-12-20 03:00:45
+D:\Juegos\Steam\steamapps\common\GarrysMod\bin\win64\vbsp++.exe -allowdynamicasstatic -notjunc -game D:\Juegos\Steam\steamapps\common\GarrysMod\garrysmod d:\juegos\steam\steamapps\common\garrysmod\garrysmod\addons\vjguardfixim_maps_src\maps\src\test
+==================================================================
+CPU: AMD Ryzen 7 2700 Eight-Core Processor (16 threads)
+---------------
+gamedir: D:\Juegos\Steam\steamapps\common\GarrysMod\garrysmod\
+---------------
+Loading d:\juegos\steam\steamapps\common\garrysmod\garrysmod\addons\vjguardfixim_maps_src\maps\src\test.vmf
+Locating GameData file 'garrysmod.fgd'...
+Parsing GameData file D:\Juegos\Steam\steamapps\common\GarrysMod\bin\garrysmod.fgd
+Parsing GameData file D:\Juegos\Steam\steamapps\common\GarrysMod\bin\base.fgd
+Parsing GameData file D:\Juegos\Steam\steamapps\common\GarrysMod\bin\halflife2.fgd
+Parsing GameData file D:\Juegos\Steam\steamapps\common\GarrysMod\bin\base.fgd
+fixing up env_cubemap materials on brush sides...
+FloodEntities...
+FloodEntities...
+Processing areas...done (0)
+Building Faces...done (0)
+Chop Details...done (0)
+Find Visible Detail Sides...done (0)
+Merging details...done (0)
+FixTjuncs...
+PruneNodes...
+WriteBSP...
+done (0)
+writing d:\juegos\steam\steamapps\common\garrysmod\garrysmod\addons\vjguardfixim_maps_src\maps\src\test.prt...
+Building visibility clusters...
+done (0)
+Generating blank default cubemaps...
+Generating blank default cubemaps...
+Emitted 15 brushes and 102 brushsides
+Finding displacement neighbors...
+Finding lightmap sample positions...
+Building Physics collision data...
+done (0) (8008 bytes)
+Emitting static props...
+Placing detail props : 0...1...2...3...4...5...6...7...8...9...10
+Compacting texture/material tables...
+Reduced 100 texinfos to 46
+Reduced 10 texdatas to 8 (231 bytes to 179)
+Writing d:\juegos\steam\steamapps\common\garrysmod\garrysmod\addons\vjguardfixim_maps_src\maps\src\test.bsp
+0 seconds elapsed
+
+==================================================================
+Date: 2026-12-20 03:00:45
+D:\Juegos\Steam\steamapps\common\GarrysMod\bin\win64\vvis++.exe -fast -game D:\Juegos\Steam\steamapps\common\GarrysMod\garrysmod d:\juegos\steam\steamapps\common\garrysmod\garrysmod\addons\vjguardfixim_maps_src\maps\src\test
+==================================================================
+CPU: AMD Ryzen 7 2700 Eight-Core Processor (16 threads)
+CPU supports AVX2
+reading d:\juegos\steam\steamapps\common\garrysmod\garrysmod\addons\vjguardfixim_maps_src\maps\src\test.bsp
+reading d:\juegos\steam\steamapps\common\garrysmod\garrysmod\addons\vjguardfixim_maps_src\maps\src\test.prt
+  40 portalclusters
+  87 numportals
+BasePortalVis:       0...1...2...3...4...5...6...7...8...9...10 (0.0 s)
+Optimized: 6 visible clusters (0.38%)
+Total clusters visible: 1582
+Average clusters visible: 39
+Building PAS...
+Average clusters audible: 40
+visdatasize:724  compressed from 640
+writing d:\juegos\steam\steamapps\common\garrysmod\garrysmod\addons\vjguardfixim_maps_src\maps\src\test.bsp
+0 seconds elapsed
+
+==================================================================
+Date: 2026-12-20 03:00:45
+D:\Juegos\Steam\steamapps\common\GarrysMod\bin\win64\vrad++.exe -bounce 2 -noextra -game D:\Juegos\Steam\steamapps\common\GarrysMod\garrysmod d:\juegos\steam\steamapps\common\garrysmod\garrysmod\addons\vjguardfixim_maps_src\maps\src\test -StaticPropLighting -StaticPropPolys -textureshadows -ambientocclusion -extrasoft -propalpha
+==================================================================
+---------------
+gamedir: D:\Juegos\Steam\steamapps\common\GarrysMod\garrysmod\
+---------------
+CPU: AMD Ryzen 7 2700 Eight-Core Processor (16 threads)
+	Checking GPU: Radeon RX 5500 XT (discrete), Vulkan 1.4.315, driver 2.0.353
+	rejected, missing VK_KHR_acceleration_structure
+GPU: no usable device, falling back to the CPU
+Compiling in LDR mode
+Reading texlights from 'lights.rad'...
+51 texlights parsed
+Loading d:\juegos\steam\steamapps\common\garrysmod\garrysmod\addons\vjguardfixim_maps_src\maps\src\test.bsp
+0 props added to raytrace
+184 faces
+12 fake patch planes
+470172 square feet [67704904.00 square inches]
+1 Displacements
+29127 Square Feet [4194308.00 Square Inches]
+FindNeighbors:       0...1...2...3...4...5...6...7...8...9...10 (0.0 s)
+184 patches before subdivision
+8972 patches after subdivision
+CreateDirectLights...
+BuildLightVisibility: 0...1...2...3...4...5...6...7...8...9...10 (0.0 s)
+0 lights, 0 styled (0.00 s)
+BuildFacelights:     0...1...2...3...4...5...6...7...8...9...10 (0.0 s)
+BuildVisLeafs:       0...1...2...3...4...5...6...7...8...9...10 (0.0 s)
+transfers 140582, max 177
+transfer lists:   1.1 megs
+Bounce  1 added RGB(0, 0, 0)
+BounceLight: 0.0 s
+Build Patch/Sample Hash Table(s).....Done<0.0019 sec>
+FinalLightFace:      0...1...2...3...4...5...6...7...8...9...10 (0.1 s)
+FinalLightFace Done
+Setting up leaf ambient computation...
+0 of 0 (0% of) surface lights went in leaf ambient cubes.
+ComputeLeafAmbient:  0...1...2...3...4...5...6...7...8...9...10 (0.1 s)
+Writing leaf ambient...done
+Ready to Finish
+
+Object names       Objects/Maxobjs  Fullness 
+------------       ---------------  -------- 
+entities                11/65536    ( 0.0%) 
+models                   6/4096     ( 0.1%) 
+brushes                 15/65536    ( 0.0%) 
+brushsides             102/655350   ( 0.0%) 
+planes                 184/65536    ( 0.3%) 
+vertexes               289/65536    ( 0.4%) 
+nodes                  164/65536    ( 0.3%) 
+texinfos                46/32768    ( 0.1%) 
+texdata                  8/8192     ( 0.1%) 
+dispinfos                1/16384    ( 0.0%) 
+faces                  184/65536    ( 0.3%) 
+hdr faces                0/65536    ( 0.0%) 
+origfaces               50/65536    ( 0.1%) 
+leaves                 171/65536    ( 0.3%) 
+leaffaces              210/65536    ( 0.3%) 
+leafbrushes             84/65536    ( 0.1%) 
+areas                    2/1024     ( 0.2%) 
+surfedges              753/512000   ( 0.1%) 
+edges                  456/256000   ( 0.2%) 
+leafwaterdata            0/32768    ( 0.0%) 
+primitives               0/32768    ( 0.0%) 
+primverts                0/65536    ( 0.0%) 
+primindices              0/65536    ( 0.0%) 
+cubemapsamples           0/1024     ( 0.0%) 
+overlays                 0/8192     ( 0.0%) 
+vertnormalindices      748/256000   ( 0.3%) 
+visdata                724/16777216 ( 0.0%) 
+entdata               3390/393216   ( 0.9%) 
+LDR ambient table      171/65536    ( 0.3%) 
+HDR ambient table      171/65536    ( 0.3%) 
+LDR worldlights            0       
+HDR worldlights            0       
+LDR lightdata              434036   bytes
+HDR lightdata              0        bytes
+LDR leaf ambient           77      
+HDR leaf ambient           171     
+occluders                  0       
+detail props               0       
+static props               0       
+pakfile                    116391   bytes
+physics                    8008     bytes
+physics terrain            55       bytes
+
+Level flags = 1
+
+Total triangle count: 380
+Writing d:\juegos\steam\steamapps\common\garrysmod\garrysmod\addons\vjguardfixim_maps_src\maps\src\test.bsp
+0 seconds elapsed
+
+==================================================================
+Date: 2026-12-20 03:04:03
+D:\Juegos\Steam\steamapps\common\GarrysMod\bin\win64\vbsp++.exe -allowdynamicasstatic -notjunc -game D:\Juegos\Steam\steamapps\common\GarrysMod\garrysmod d:\juegos\steam\steamapps\common\garrysmod\garrysmod\addons\vjguardfixim_maps_src\maps\src\test
+==================================================================
+CPU: AMD Ryzen 7 2700 Eight-Core Processor (16 threads)
+---------------
+gamedir: D:\Juegos\Steam\steamapps\common\GarrysMod\garrysmod\
+---------------
+Loading d:\juegos\steam\steamapps\common\garrysmod\garrysmod\addons\vjguardfixim_maps_src\maps\src\test.vmf
+Locating GameData file 'garrysmod.fgd'...
+Parsing GameData file D:\Juegos\Steam\steamapps\common\GarrysMod\bin\garrysmod.fgd
+Parsing GameData file D:\Juegos\Steam\steamapps\common\GarrysMod\bin\base.fgd
+Parsing GameData file D:\Juegos\Steam\steamapps\common\GarrysMod\bin\halflife2.fgd
+Parsing GameData file D:\Juegos\Steam\steamapps\common\GarrysMod\bin\base.fgd
+fixing up env_cubemap materials on brush sides...
+FloodEntities...
+FloodEntities...
+Processing areas...done (0)
+Building Faces...done (0)
+Chop Details...done (0)
+Find Visible Detail Sides...done (0)
+Merging details...done (0)
+FixTjuncs...
+PruneNodes...
+WriteBSP...
+done (0)
+writing d:\juegos\steam\steamapps\common\garrysmod\garrysmod\addons\vjguardfixim_maps_src\maps\src\test.prt...
+Building visibility clusters...
+done (0)
+Generating blank default cubemaps...
+Generating blank default cubemaps...
+Emitted 15 brushes and 102 brushsides
+Finding displacement neighbors...
+Finding lightmap sample positions...
+Building Physics collision data...
+done (0) (8008 bytes)
+Emitting static props...
+Placing detail props : 0...1...2...3...4...5...6...7...8...9...10
+Compacting texture/material tables...
+Reduced 100 texinfos to 46
+Reduced 10 texdatas to 8 (231 bytes to 179)
+Writing d:\juegos\steam\steamapps\common\garrysmod\garrysmod\addons\vjguardfixim_maps_src\maps\src\test.bsp
+0 seconds elapsed
+
+==================================================================
+Date: 2026-12-20 03:04:03
+D:\Juegos\Steam\steamapps\common\GarrysMod\bin\win64\vvis++.exe -fast -game D:\Juegos\Steam\steamapps\common\GarrysMod\garrysmod d:\juegos\steam\steamapps\common\garrysmod\garrysmod\addons\vjguardfixim_maps_src\maps\src\test
+==================================================================
+CPU: AMD Ryzen 7 2700 Eight-Core Processor (16 threads)
+CPU supports AVX2
+reading d:\juegos\steam\steamapps\common\garrysmod\garrysmod\addons\vjguardfixim_maps_src\maps\src\test.bsp
+reading d:\juegos\steam\steamapps\common\garrysmod\garrysmod\addons\vjguardfixim_maps_src\maps\src\test.prt
+  40 portalclusters
+  87 numportals
+BasePortalVis:       0...1...2...3...4...5...6...7...8...9...10 (0.0 s)
+Optimized: 6 visible clusters (0.38%)
+Total clusters visible: 1582
+Average clusters visible: 39
+Building PAS...
+Average clusters audible: 40
+visdatasize:724  compressed from 640
+writing d:\juegos\steam\steamapps\common\garrysmod\garrysmod\addons\vjguardfixim_maps_src\maps\src\test.bsp
+0 seconds elapsed
+
+==================================================================
+Date: 2026-12-20 03:04:03
+D:\Juegos\Steam\steamapps\common\GarrysMod\bin\win64\vrad++.exe -bounce 2 -noextra -game D:\Juegos\Steam\steamapps\common\GarrysMod\garrysmod d:\juegos\steam\steamapps\common\garrysmod\garrysmod\addons\vjguardfixim_maps_src\maps\src\test -StaticPropLighting -StaticPropPolys -textureshadows -ambientocclusion -extrasoft -propalpha
+==================================================================
+---------------
+gamedir: D:\Juegos\Steam\steamapps\common\GarrysMod\garrysmod\
+---------------
+CPU: AMD Ryzen 7 2700 Eight-Core Processor (16 threads)
+	Checking GPU: Radeon RX 5500 XT (discrete), Vulkan 1.4.315, driver 2.0.353
+	rejected, missing VK_KHR_acceleration_structure
+GPU: no usable device, falling back to the CPU
+Compiling in LDR mode
+Reading texlights from 'lights.rad'...
+51 texlights parsed
+Loading d:\juegos\steam\steamapps\common\garrysmod\garrysmod\addons\vjguardfixim_maps_src\maps\src\test.bsp
+0 props added to raytrace
+184 faces
+12 fake patch planes
+470172 square feet [67704904.00 square inches]
+1 Displacements
+29127 Square Feet [4194308.00 Square Inches]
+FindNeighbors:       0...1...2...3...4...5...6...7...8...9...10 (0.0 s)
+184 patches before subdivision
+8972 patches after subdivision
+CreateDirectLights...
+BuildLightVisibility: 0...1...2...3...4...5...6...7...8...9...10 (0.0 s)
+0 lights, 0 styled (0.00 s)
+BuildFacelights:     0...1...2...3...4...5...6...7...8...9...10 (0.0 s)
+BuildVisLeafs:       0...1...2...3...4...5...6...7...8...9...10 (0.0 s)
+transfers 140582, max 177
+transfer lists:   1.1 megs
+Bounce  1 added RGB(0, 0, 0)
+BounceLight: 0.0 s
+Build Patch/Sample Hash Table(s).....Done<0.0018 sec>
+FinalLightFace:      0...1...2...3...4...5...6...7...8...9...10 (0.2 s)
+FinalLightFace Done
+Setting up leaf ambient computation...
+0 of 0 (0% of) surface lights went in leaf ambient cubes.
+ComputeLeafAmbient:  0...1...2...3...4...5...6...7...8...9...10 (0.1 s)
+Writing leaf ambient...done
+Ready to Finish
+
+Object names       Objects/Maxobjs  Fullness 
+------------       ---------------  -------- 
+entities                11/65536    ( 0.0%) 
+models                   6/4096     ( 0.1%) 
+brushes                 15/65536    ( 0.0%) 
+brushsides             102/655350   ( 0.0%) 
+planes                 184/65536    ( 0.3%) 
+vertexes               289/65536    ( 0.4%) 
+nodes                  164/65536    ( 0.3%) 
+texinfos                46/32768    ( 0.1%) 
+texdata                  8/8192     ( 0.1%) 
+dispinfos                1/16384    ( 0.0%) 
+faces                  184/65536    ( 0.3%) 
+hdr faces                0/65536    ( 0.0%) 
+origfaces               50/65536    ( 0.1%) 
+leaves                 171/65536    ( 0.3%) 
+leaffaces              210/65536    ( 0.3%) 
+leafbrushes             84/65536    ( 0.1%) 
+areas                    2/1024     ( 0.2%) 
+surfedges              753/512000   ( 0.1%) 
+edges                  456/256000   ( 0.2%) 
+leafwaterdata            0/32768    ( 0.0%) 
+primitives               0/32768    ( 0.0%) 
+primverts                0/65536    ( 0.0%) 
+primindices              0/65536    ( 0.0%) 
+cubemapsamples           0/1024     ( 0.0%) 
+overlays                 0/8192     ( 0.0%) 
+vertnormalindices      748/256000   ( 0.3%) 
+visdata                724/16777216 ( 0.0%) 
+entdata               3390/393216   ( 0.9%) 
+LDR ambient table      171/65536    ( 0.3%) 
+HDR ambient table      171/65536    ( 0.3%) 
+LDR worldlights            0       
+HDR worldlights            0       
+LDR lightdata              434036   bytes
+HDR lightdata              0        bytes
+LDR leaf ambient           77      
+HDR leaf ambient           171     
+occluders                  0       
+detail props               0       
+static props               0       
+pakfile                    116391   bytes
+physics                    8008     bytes
+physics terrain            55       bytes
+
+Level flags = 1
+
+Total triangle count: 380
+Writing d:\juegos\steam\steamapps\common\garrysmod\garrysmod\addons\vjguardfixim_maps_src\maps\src\test.bsp
+0 seconds elapsed
+
+==================================================================
+Date: 2026-12-20 20:59:37
+D:\Juegos\Steam\steamapps\common\GarrysMod\bin\win64\vbsp++.exe -allowdynamicasstatic -notjunc -game D:\Juegos\Steam\steamapps\common\GarrysMod\garrysmod d:\juegos\steam\steamapps\common\garrysmod\garrysmod\addons\vjguardfixim_maps_src\maps\src\test
+==================================================================
+CPU: AMD Ryzen 7 2700 Eight-Core Processor (16 threads)
+---------------
+gamedir: D:\Juegos\Steam\steamapps\common\GarrysMod\garrysmod\
+---------------
+Loading d:\juegos\steam\steamapps\common\garrysmod\garrysmod\addons\vjguardfixim_maps_src\maps\src\test.vmf
+Locating GameData file 'garrysmod.fgd'...
+Parsing GameData file D:\Juegos\Steam\steamapps\common\GarrysMod\bin\garrysmod.fgd
+Parsing GameData file D:\Juegos\Steam\steamapps\common\GarrysMod\bin\base.fgd
+Parsing GameData file D:\Juegos\Steam\steamapps\common\GarrysMod\bin\halflife2.fgd
+Parsing GameData file D:\Juegos\Steam\steamapps\common\GarrysMod\bin\base.fgd
+fixing up env_cubemap materials on brush sides...
+FloodEntities...
+FloodEntities...
+Processing areas...done (0)
+Building Faces...done (0)
+Chop Details...done (0)
+Find Visible Detail Sides...done (0)
+Merging details...done (0)
+FixTjuncs...
+PruneNodes...
+WriteBSP...
+done (0)
+writing d:\juegos\steam\steamapps\common\garrysmod\garrysmod\addons\vjguardfixim_maps_src\maps\src\test.prt...
+Building visibility clusters...
+done (0)
+Generating blank default cubemaps...
+Generating blank default cubemaps...
+Emitted 15 brushes and 102 brushsides
+Finding displacement neighbors...
+Finding lightmap sample positions...
+Building Physics collision data...
+done (0) (8008 bytes)
+Emitting static props...
+Placing detail props : 0...1...2...3...4...5...6...7...8...9...10
+Compacting texture/material tables...
+Reduced 100 texinfos to 46
+Reduced 10 texdatas to 8 (231 bytes to 179)
+Writing d:\juegos\steam\steamapps\common\garrysmod\garrysmod\addons\vjguardfixim_maps_src\maps\src\test.bsp
+0 seconds elapsed
+
+==================================================================
+Date: 2026-12-20 20:59:40
+D:\Juegos\Steam\steamapps\common\GarrysMod\bin\win64\vvis++.exe -fast -game D:\Juegos\Steam\steamapps\common\GarrysMod\garrysmod d:\juegos\steam\steamapps\common\garrysmod\garrysmod\addons\vjguardfixim_maps_src\maps\src\test
+==================================================================
+CPU: AMD Ryzen 7 2700 Eight-Core Processor (16 threads)
+CPU supports AVX2
+reading d:\juegos\steam\steamapps\common\garrysmod\garrysmod\addons\vjguardfixim_maps_src\maps\src\test.bsp
+reading d:\juegos\steam\steamapps\common\garrysmod\garrysmod\addons\vjguardfixim_maps_src\maps\src\test.prt
+  40 portalclusters
+  87 numportals
+BasePortalVis:       0...1...2...3...4...5...6...7...8...9...10 (0.0 s)
+Optimized: 6 visible clusters (0.38%)
+Total clusters visible: 1582
+Average clusters visible: 39
+Building PAS...
+Average clusters audible: 40
+visdatasize:724  compressed from 640
+writing d:\juegos\steam\steamapps\common\garrysmod\garrysmod\addons\vjguardfixim_maps_src\maps\src\test.bsp
+0 seconds elapsed
+
+==================================================================
+Date: 2026-12-20 20:59:40
+D:\Juegos\Steam\steamapps\common\GarrysMod\bin\win64\vrad++.exe -bounce 2 -noextra -game D:\Juegos\Steam\steamapps\common\GarrysMod\garrysmod d:\juegos\steam\steamapps\common\garrysmod\garrysmod\addons\vjguardfixim_maps_src\maps\src\test -StaticPropLighting -StaticPropPolys -textureshadows -ambientocclusion -extrasoft -propalpha
+==================================================================
+---------------
+gamedir: D:\Juegos\Steam\steamapps\common\GarrysMod\garrysmod\
+---------------
+CPU: AMD Ryzen 7 2700 Eight-Core Processor (16 threads)
+	Checking GPU: Radeon RX 5500 XT (discrete), Vulkan 1.4.315, driver 2.0.353
+	rejected, missing VK_KHR_acceleration_structure
+GPU: no usable device, falling back to the CPU
+Compiling in LDR mode
+Reading texlights from 'lights.rad'...
+51 texlights parsed
+Loading d:\juegos\steam\steamapps\common\garrysmod\garrysmod\addons\vjguardfixim_maps_src\maps\src\test.bsp
+0 props added to raytrace
+184 faces
+12 fake patch planes
+470172 square feet [67704904.00 square inches]
+1 Displacements
+29127 Square Feet [4194308.00 Square Inches]
+FindNeighbors:       0...1...2...3...4...5...6...7...8...9...10 (0.0 s)
+184 patches before subdivision
+8972 patches after subdivision
+CreateDirectLights...
+BuildLightVisibility: 0...1...2...3...4...5...6...7...8...9...10 (0.0 s)
+0 lights, 0 styled (0.02 s)
+BuildFacelights:     0...1...2...3...4...5...6...7...8...9...10 (0.0 s)
+BuildVisLeafs:       0...1...2...3...4...5...6...7...8...9...10 (0.0 s)
+transfers 140582, max 177
+transfer lists:   1.1 megs
+Bounce  1 added RGB(0, 0, 0)
+BounceLight: 0.0 s
+Build Patch/Sample Hash Table(s).....Done<0.0018 sec>
+FinalLightFace:      0...1...2...3...4...5...6...7...8...9...10 (0.2 s)
+FinalLightFace Done
+Setting up leaf ambient computation...
+0 of 0 (0% of) surface lights went in leaf ambient cubes.
+ComputeLeafAmbient:  0...1...2...3...4...5...6...7...8...9...10 (0.1 s)
+Writing leaf ambient...done
+Ready to Finish
+
+Object names       Objects/Maxobjs  Fullness 
+------------       ---------------  -------- 
+entities                11/65536    ( 0.0%) 
+models                   6/4096     ( 0.1%) 
+brushes                 15/65536    ( 0.0%) 
+brushsides             102/655350   ( 0.0%) 
+planes                 184/65536    ( 0.3%) 
+vertexes               289/65536    ( 0.4%) 
+nodes                  164/65536    ( 0.3%) 
+texinfos                46/32768    ( 0.1%) 
+texdata                  8/8192     ( 0.1%) 
+dispinfos                1/16384    ( 0.0%) 
+faces                  184/65536    ( 0.3%) 
+hdr faces                0/65536    ( 0.0%) 
+origfaces               50/65536    ( 0.1%) 
+leaves                 171/65536    ( 0.3%) 
+leaffaces              210/65536    ( 0.3%) 
+leafbrushes             84/65536    ( 0.1%) 
+areas                    2/1024     ( 0.2%) 
+surfedges              753/512000   ( 0.1%) 
+edges                  456/256000   ( 0.2%) 
+leafwaterdata            0/32768    ( 0.0%) 
+primitives               0/32768    ( 0.0%) 
+primverts                0/65536    ( 0.0%) 
+primindices              0/65536    ( 0.0%) 
+cubemapsamples           0/1024     ( 0.0%) 
+overlays                 0/8192     ( 0.0%) 
+vertnormalindices      748/256000   ( 0.3%) 
+visdata                724/16777216 ( 0.0%) 
+entdata               3390/393216   ( 0.9%) 
+LDR ambient table      171/65536    ( 0.3%) 
+HDR ambient table      171/65536    ( 0.3%) 
+LDR worldlights            0       
+HDR worldlights            0       
+LDR lightdata              434036   bytes
+HDR lightdata              0        bytes
+LDR leaf ambient           77      
+HDR leaf ambient           171     
+occluders                  0       
+detail props               0       
+static props               0       
+pakfile                    116391   bytes
+physics                    8008     bytes
+physics terrain            55       bytes
+
+Level flags = 1
+
+Total triangle count: 380
+Writing d:\juegos\steam\steamapps\common\garrysmod\garrysmod\addons\vjguardfixim_maps_src\maps\src\test.bsp
+0 seconds elapsed
+
+==================================================================
+Date: 2026-12-20 21:03:19
+D:\Juegos\Steam\steamapps\common\GarrysMod\bin\win64\vbsp++.exe -allowdynamicasstatic -notjunc -game D:\Juegos\Steam\steamapps\common\GarrysMod\garrysmod d:\juegos\steam\steamapps\common\garrysmod\garrysmod\addons\vjguardfixim_maps_src\maps\src\test
+==================================================================
+CPU: AMD Ryzen 7 2700 Eight-Core Processor (16 threads)
+---------------
+gamedir: D:\Juegos\Steam\steamapps\common\GarrysMod\garrysmod\
+---------------
+Loading d:\juegos\steam\steamapps\common\garrysmod\garrysmod\addons\vjguardfixim_maps_src\maps\src\test.vmf
+Locating GameData file 'garrysmod.fgd'...
+Parsing GameData file D:\Juegos\Steam\steamapps\common\GarrysMod\bin\garrysmod.fgd
+Parsing GameData file D:\Juegos\Steam\steamapps\common\GarrysMod\bin\base.fgd
+Parsing GameData file D:\Juegos\Steam\steamapps\common\GarrysMod\bin\halflife2.fgd
+Parsing GameData file D:\Juegos\Steam\steamapps\common\GarrysMod\bin\base.fgd
+fixing up env_cubemap materials on brush sides...
+FloodEntities...
+FloodEntities...
+Processing areas...done (0)
+Building Faces...done (0)
+Chop Details...done (0)
+Find Visible Detail Sides...done (0)
+Merging details...done (0)
+FixTjuncs...
+PruneNodes...
+WriteBSP...
+done (0)
+writing d:\juegos\steam\steamapps\common\garrysmod\garrysmod\addons\vjguardfixim_maps_src\maps\src\test.prt...
+Building visibility clusters...
+done (0)
+Generating blank default cubemaps...
+Generating blank default cubemaps...
+Emitted 15 brushes and 102 brushsides
+Finding displacement neighbors...
+Finding lightmap sample positions...
+Building Physics collision data...
+done (0) (8008 bytes)
+Emitting static props...
+Placing detail props : 0...1...2...3...4...5...6...7...8...9...10
+Compacting texture/material tables...
+Reduced 100 texinfos to 46
+Reduced 10 texdatas to 8 (231 bytes to 179)
+Writing d:\juegos\steam\steamapps\common\garrysmod\garrysmod\addons\vjguardfixim_maps_src\maps\src\test.bsp
+0 seconds elapsed
+
+==================================================================
+Date: 2026-12-20 21:03:19
+D:\Juegos\Steam\steamapps\common\GarrysMod\bin\win64\vvis++.exe -fast -game D:\Juegos\Steam\steamapps\common\GarrysMod\garrysmod d:\juegos\steam\steamapps\common\garrysmod\garrysmod\addons\vjguardfixim_maps_src\maps\src\test
+==================================================================
+CPU: AMD Ryzen 7 2700 Eight-Core Processor (16 threads)
+CPU supports AVX2
+reading d:\juegos\steam\steamapps\common\garrysmod\garrysmod\addons\vjguardfixim_maps_src\maps\src\test.bsp
+reading d:\juegos\steam\steamapps\common\garrysmod\garrysmod\addons\vjguardfixim_maps_src\maps\src\test.prt
+  40 portalclusters
+  87 numportals
+BasePortalVis:       0...1...2...3...4...5...6...7...8...9...10 (0.0 s)
+Optimized: 6 visible clusters (0.38%)
+Total clusters visible: 1582
+Average clusters visible: 39
+Building PAS...
+Average clusters audible: 40
+visdatasize:724  compressed from 640
+writing d:\juegos\steam\steamapps\common\garrysmod\garrysmod\addons\vjguardfixim_maps_src\maps\src\test.bsp
+0 seconds elapsed
+
+==================================================================
+Date: 2026-12-20 21:03:20
+D:\Juegos\Steam\steamapps\common\GarrysMod\bin\win64\vrad++.exe -bounce 2 -noextra -game D:\Juegos\Steam\steamapps\common\GarrysMod\garrysmod d:\juegos\steam\steamapps\common\garrysmod\garrysmod\addons\vjguardfixim_maps_src\maps\src\test -StaticPropLighting -StaticPropPolys -textureshadows -ambientocclusion -extrasoft -propalpha
+==================================================================
+---------------
+gamedir: D:\Juegos\Steam\steamapps\common\GarrysMod\garrysmod\
+---------------
+CPU: AMD Ryzen 7 2700 Eight-Core Processor (16 threads)
+	Checking GPU: Radeon RX 5500 XT (discrete), Vulkan 1.4.315, driver 2.0.353
+	rejected, missing VK_KHR_acceleration_structure
+GPU: no usable device, falling back to the CPU
+Compiling in LDR mode
+Reading texlights from 'lights.rad'...
+51 texlights parsed
+Loading d:\juegos\steam\steamapps\common\garrysmod\garrysmod\addons\vjguardfixim_maps_src\maps\src\test.bsp
+0 props added to raytrace
+184 faces
+12 fake patch planes
+470172 square feet [67704904.00 square inches]
+1 Displacements
+29127 Square Feet [4194308.00 Square Inches]
+FindNeighbors:       0...1...2...3...4...5...6...7...8...9...10 (0.0 s)
+184 patches before subdivision
+8972 patches after subdivision
+CreateDirectLights...
+BuildLightVisibility: 0...1...2...3...4...5...6...7...8...9...10 (0.0 s)
+2 lights, 0 styled (0.00 s)
+BuildFacelights:     0...1...2...3...4...5...6...7...8...9...10 (0.3 s)
+BuildVisLeafs:       0...1...2...3...4...5...6...7...8...9...10 (0.0 s)
+transfers 140582, max 177
+transfer lists:   1.1 megs
+Bounce  1 added RGB(8267, 11949, 11816)
+Bounce  2 added RGB(613, 1043, 1170)
+BounceLight: 0.0 s
+Build Patch/Sample Hash Table(s).....Done<0.0018 sec>
+FinalLightFace:      0...1...2...3...4...5...6...7...8...9...10 (0.2 s)
+FinalLightFace Done
+Setting up leaf ambient computation...
+0 of 0 (0% of) surface lights went in leaf ambient cubes.
+ComputeLeafAmbient:  0...1...2...3...4...5...6...7...8...9...10 (0.1 s)
+Writing leaf ambient...done
+Ready to Finish
+
+Object names       Objects/Maxobjs  Fullness 
+------------       ---------------  -------- 
+entities                12/65536    ( 0.0%) 
+models                   6/4096     ( 0.1%) 
+brushes                 15/65536    ( 0.0%) 
+brushsides             102/655350   ( 0.0%) 
+planes                 184/65536    ( 0.3%) 
+vertexes               289/65536    ( 0.4%) 
+nodes                  164/65536    ( 0.3%) 
+texinfos                46/32768    ( 0.1%) 
+texdata                  8/8192     ( 0.1%) 
+dispinfos                1/16384    ( 0.0%) 
+faces                  184/65536    ( 0.3%) 
+hdr faces                0/65536    ( 0.0%) 
+origfaces               50/65536    ( 0.1%) 
+leaves                 171/65536    ( 0.3%) 
+leaffaces              210/65536    ( 0.3%) 
+leafbrushes             84/65536    ( 0.1%) 
+areas                    2/1024     ( 0.2%) 
+surfedges              753/512000   ( 0.1%) 
+edges                  456/256000   ( 0.2%) 
+leafwaterdata            0/32768    ( 0.0%) 
+primitives               0/32768    ( 0.0%) 
+primverts                0/65536    ( 0.0%) 
+primindices              0/65536    ( 0.0%) 
+cubemapsamples           0/1024     ( 0.0%) 
+overlays                 0/8192     ( 0.0%) 
+vertnormalindices      748/256000   ( 0.3%) 
+visdata                724/16777216 ( 0.0%) 
+entdata               3683/393216   ( 0.9%) 
+LDR ambient table      171/65536    ( 0.3%) 
+HDR ambient table      171/65536    ( 0.3%) 
+LDR worldlights            2       
+HDR worldlights            0       
+LDR lightdata              434036   bytes
+HDR lightdata              0        bytes
+LDR leaf ambient           897     
+HDR leaf ambient           171     
+occluders                  0       
+detail props               0       
+static props               0       
+pakfile                    116391   bytes
+physics                    8008     bytes
+physics terrain            55       bytes
+
+Level flags = 1
+
+Total triangle count: 380
+Writing d:\juegos\steam\steamapps\common\garrysmod\garrysmod\addons\vjguardfixim_maps_src\maps\src\test.bsp
+0 seconds elapsed
+
+==================================================================
+Date: 2026-12-21 02:29:44
+D:\Juegos\Steam\steamapps\common\GarrysMod\bin\win64\vbsp++.exe -allowdynamicasstatic -notjunc -game D:\Juegos\Steam\steamapps\common\GarrysMod\garrysmod d:\juegos\steam\steamapps\common\garrysmod\garrysmod\addons\vjguardfixim_maps_src\maps\src\test
+==================================================================
+CPU: AMD Ryzen 7 2700 Eight-Core Processor (16 threads)
+---------------
+gamedir: D:\Juegos\Steam\steamapps\common\GarrysMod\garrysmod\
+---------------
+Loading d:\juegos\steam\steamapps\common\garrysmod\garrysmod\addons\vjguardfixim_maps_src\maps\src\test.vmf
+Locating GameData file 'garrysmod.fgd'...
+Parsing GameData file D:\Juegos\Steam\steamapps\common\GarrysMod\bin\garrysmod.fgd
+Parsing GameData file D:\Juegos\Steam\steamapps\common\GarrysMod\bin\base.fgd
+Parsing GameData file D:\Juegos\Steam\steamapps\common\GarrysMod\bin\halflife2.fgd
+Parsing GameData file D:\Juegos\Steam\steamapps\common\GarrysMod\bin\base.fgd
+fixing up env_cubemap materials on brush sides...
+FloodEntities...
+FloodEntities...
+Processing areas...done (0)
+Building Faces...done (0)
+FixTjuncs...
+PruneNodes...
+WriteBSP...
+done (0)
+writing d:\juegos\steam\steamapps\common\garrysmod\garrysmod\addons\vjguardfixim_maps_src\maps\src\test.prt...
+Building visibility clusters...
+done (0)
+Generating blank default cubemaps...
+Generating blank default cubemaps...
+Emitted 12 brushes and 72 brushsides
+Finding displacement neighbors...
+Finding lightmap sample positions...
+Building Physics collision data...
+done (0) (6086 bytes)
+Emitting static props...
+Placing detail props : 0...1...2...3...4...5...6...7...8...9...10
+Compacting texture/material tables...
+Reduced 94 texinfos to 34
+Reduced 9 texdatas to 7 (200 bytes to 157)
+Writing d:\juegos\steam\steamapps\common\garrysmod\garrysmod\addons\vjguardfixim_maps_src\maps\src\test.bsp
+0 seconds elapsed
+
+==================================================================
+Date: 2026-12-21 02:29:45
+D:\Juegos\Steam\steamapps\common\GarrysMod\bin\win64\vvis++.exe -fast -game D:\Juegos\Steam\steamapps\common\GarrysMod\garrysmod d:\juegos\steam\steamapps\common\garrysmod\garrysmod\addons\vjguardfixim_maps_src\maps\src\test
+==================================================================
+CPU: AMD Ryzen 7 2700 Eight-Core Processor (16 threads)
+CPU supports AVX2
+reading d:\juegos\steam\steamapps\common\garrysmod\garrysmod\addons\vjguardfixim_maps_src\maps\src\test.bsp
+reading d:\juegos\steam\steamapps\common\garrysmod\garrysmod\addons\vjguardfixim_maps_src\maps\src\test.prt
+  40 portalclusters
+  87 numportals
+BasePortalVis:       0...1...2...3...4...5...6...7...8...9...10 (0.0 s)
+Optimized: 6 visible clusters (0.38%)
+Total clusters visible: 1582
+Average clusters visible: 39
+Building PAS...
+Average clusters audible: 40
+visdatasize:724  compressed from 640
+writing d:\juegos\steam\steamapps\common\garrysmod\garrysmod\addons\vjguardfixim_maps_src\maps\src\test.bsp
+0 seconds elapsed
+
+==================================================================
+Date: 2026-12-21 02:29:45
+D:\Juegos\Steam\steamapps\common\GarrysMod\bin\win64\vrad++.exe -bounce 2 -noextra -game D:\Juegos\Steam\steamapps\common\GarrysMod\garrysmod d:\juegos\steam\steamapps\common\garrysmod\garrysmod\addons\vjguardfixim_maps_src\maps\src\test -StaticPropLighting -StaticPropPolys -textureshadows -ambientocclusion -extrasoft -propalpha
+==================================================================
+---------------
+gamedir: D:\Juegos\Steam\steamapps\common\GarrysMod\garrysmod\
+---------------
+CPU: AMD Ryzen 7 2700 Eight-Core Processor (16 threads)
+	Checking GPU: Radeon RX 5500 XT (discrete), Vulkan 1.4.315, driver 2.0.353
+	rejected, missing VK_KHR_acceleration_structure
+GPU: no usable device, falling back to the CPU
+Compiling in LDR mode
+Reading texlights from 'lights.rad'...
+51 texlights parsed
+Loading d:\juegos\steam\steamapps\common\garrysmod\garrysmod\addons\vjguardfixim_maps_src\maps\src\test.bsp
+0 props added to raytrace
+148 faces
+12 fake patch planes
+438275 square feet [63111680.00 square inches]
+22 Displacements
+39521 Square Feet [5691145.00 Square Inches]
+FindNeighbors:       0...1...2...3...4...5...6...7...8...9...10 (0.0 s)
+148 patches before subdivision
+6126 patches after subdivision
+CreateDirectLights...
+BuildLightVisibility: 0...1...2...3...4...5...6...7...8...9...10 (0.0 s)
+2 lights, 0 styled (0.02 s)
+BuildFacelights:     0...1...2...3...4...5...6...7...8...9...10 (0.4 s)
+BuildVisLeafs:       0...1...2...3...4...5...6...7...8...9...10 (0.0 s)
+transfers 9669, max 197
+transfer lists:   0.1 megs
+Bounce  1 added RGB(984, 1437, 1350)
+Bounce  2 added RGB(93, 157, 168)
+BounceLight: 0.0 s
+Build Patch/Sample Hash Table(s).....Done<0.0017 sec>
+FinalLightFace:      0...1...2...3...4...5...6...7...8...9...10 (0.1 s)
+FinalLightFace Done
+Setting up leaf ambient computation...
+0 of 0 (0% of) surface lights went in leaf ambient cubes.
+ComputeLeafAmbient:  0...1...2...3...4...5...6...7...8...9...10 (0.1 s)
+Writing leaf ambient...done
+Ready to Finish
+
+Object names       Objects/Maxobjs  Fullness 
+------------       ---------------  -------- 
+entities                11/65536    ( 0.0%) 
+models                   5/4096     ( 0.1%) 
+brushes                 12/65536    ( 0.0%) 
+brushsides              72/655350   ( 0.0%) 
+planes                 180/65536    ( 0.3%) 
+vertexes               211/65536    ( 0.3%) 
+nodes                  158/65536    ( 0.2%) 
+texinfos                34/32768    ( 0.1%) 
+texdata                  7/8192     ( 0.1%) 
+dispinfos               22/16384    ( 0.1%) 
+faces                  148/65536    ( 0.2%) 
+hdr faces                0/65536    ( 0.0%) 
+origfaces               52/65536    ( 0.1%) 
+leaves                 164/65536    ( 0.3%) 
+leaffaces              140/65536    ( 0.2%) 
+leafbrushes             79/65536    ( 0.1%) 
+areas                    2/1024     ( 0.2%) 
+surfedges              596/512000   ( 0.1%) 
+edges                  322/256000   ( 0.1%) 
+leafwaterdata            0/32768    ( 0.0%) 
+primitives               0/32768    ( 0.0%) 
+primverts                0/65536    ( 0.0%) 
+primindices              0/65536    ( 0.0%) 
+cubemapsamples           0/1024     ( 0.0%) 
+overlays                 0/8192     ( 0.0%) 
+vertnormalindices      592/256000   ( 0.2%) 
+visdata                724/16777216 ( 0.0%) 
+entdata               3561/393216   ( 0.9%) 
+LDR ambient table      164/65536    ( 0.3%) 
+HDR ambient table      164/65536    ( 0.3%) 
+LDR worldlights            2       
+HDR worldlights            0       
+LDR lightdata              378812   bytes
+HDR lightdata              0        bytes
+LDR leaf ambient           871     
+HDR leaf ambient           164     
+occluders                  0       
+detail props               0       
+static props               0       
+pakfile                    58333    bytes
+physics                    6086     bytes
+physics terrain            3339     bytes
+
+Level flags = 1
+
+Total triangle count: 296
+Writing d:\juegos\steam\steamapps\common\garrysmod\garrysmod\addons\vjguardfixim_maps_src\maps\src\test.bsp
+0 seconds elapsed
+
+==================================================================
+Date: 2026-12-21 03:13:42
+D:\Juegos\Steam\steamapps\common\GarrysMod\bin\win64\vbsp++.exe -allowdynamicasstatic -notjunc -game D:\Juegos\Steam\steamapps\common\GarrysMod\garrysmod d:\juegos\steam\steamapps\common\garrysmod\garrysmod\addons\vjguardfixim_maps_src\maps\src\test
+==================================================================
+CPU: AMD Ryzen 7 2700 Eight-Core Processor (16 threads)
+---------------
+gamedir: D:\Juegos\Steam\steamapps\common\GarrysMod\garrysmod\
+---------------
+Loading d:\juegos\steam\steamapps\common\garrysmod\garrysmod\addons\vjguardfixim_maps_src\maps\src\test.vmf
+Brush 1611: NaN/Inf value corruption detected
+Side 0
+Texture: GROUND/BLENDDIRTSNOW01
+
+==================================================================
+Date: 2026-12-21 03:13:56
+D:\Juegos\Steam\steamapps\common\GarrysMod\bin\win64\vbsp++.exe -allowdynamicasstatic -notjunc -game D:\Juegos\Steam\steamapps\common\GarrysMod\garrysmod d:\juegos\steam\steamapps\common\garrysmod\garrysmod\addons\vjguardfixim_maps_src\maps\src\test
+==================================================================
+CPU: AMD Ryzen 7 2700 Eight-Core Processor (16 threads)
+---------------
+gamedir: D:\Juegos\Steam\steamapps\common\GarrysMod\garrysmod\
+---------------
+Loading d:\juegos\steam\steamapps\common\garrysmod\garrysmod\addons\vjguardfixim_maps_src\maps\src\test.vmf
+Locating GameData file 'garrysmod.fgd'...
+Parsing GameData file D:\Juegos\Steam\steamapps\common\GarrysMod\bin\garrysmod.fgd
+Parsing GameData file D:\Juegos\Steam\steamapps\common\GarrysMod\bin\base.fgd
+Parsing GameData file D:\Juegos\Steam\steamapps\common\GarrysMod\bin\halflife2.fgd
+Parsing GameData file D:\Juegos\Steam\steamapps\common\GarrysMod\bin\base.fgd
+fixing up env_cubemap materials on brush sides...
+FloodEntities...
+FloodEntities...
+Processing areas...done (0)
+Building Faces...done (0)
+FixTjuncs...
+PruneNodes...
+WriteBSP...
+done (0)
+writing d:\juegos\steam\steamapps\common\garrysmod\garrysmod\addons\vjguardfixim_maps_src\maps\src\test.prt...
+Building visibility clusters...
+done (0)
+Generating blank default cubemaps...
+Generating blank default cubemaps...
+Emitted 14 brushes and 84 brushsides
+Finding displacement neighbors...
+Finding lightmap sample positions...
+Building Physics collision data...
+done (0) (6896 bytes)
+Emitting static props...
+Placing detail props : 0...1...2...3...4...5...6...7...8...9...10
+Compacting texture/material tables...
+Reduced 96 texinfos to 41
+Reduced 11 texdatas to 10 (246 bytes to 224)
+Writing d:\juegos\steam\steamapps\common\garrysmod\garrysmod\addons\vjguardfixim_maps_src\maps\src\test.bsp
+0 seconds elapsed
+
+==================================================================
+Date: 2026-12-21 03:13:56
+D:\Juegos\Steam\steamapps\common\GarrysMod\bin\win64\vvis++.exe -fast -game D:\Juegos\Steam\steamapps\common\GarrysMod\garrysmod d:\juegos\steam\steamapps\common\garrysmod\garrysmod\addons\vjguardfixim_maps_src\maps\src\test
+==================================================================
+CPU: AMD Ryzen 7 2700 Eight-Core Processor (16 threads)
+CPU supports AVX2
+reading d:\juegos\steam\steamapps\common\garrysmod\garrysmod\addons\vjguardfixim_maps_src\maps\src\test.bsp
+reading d:\juegos\steam\steamapps\common\garrysmod\garrysmod\addons\vjguardfixim_maps_src\maps\src\test.prt
+  49 portalclusters
+ 133 numportals
+BasePortalVis:       0...1...2...3...4...5...6...7...8...9...10 (0.0 s)
+Optimized: 7 visible clusters (0.29%)
+Total clusters visible: 2376
+Average clusters visible: 48
+Building PAS...
+Average clusters audible: 49
+visdatasize:1082  compressed from 784
+writing d:\juegos\steam\steamapps\common\garrysmod\garrysmod\addons\vjguardfixim_maps_src\maps\src\test.bsp
+0 seconds elapsed
+
+==================================================================
+Date: 2026-12-21 03:13:56
+D:\Juegos\Steam\steamapps\common\GarrysMod\bin\win64\vrad++.exe -bounce 2 -noextra -game D:\Juegos\Steam\steamapps\common\GarrysMod\garrysmod d:\juegos\steam\steamapps\common\garrysmod\garrysmod\addons\vjguardfixim_maps_src\maps\src\test -StaticPropLighting -StaticPropPolys -textureshadows -ambientocclusion -extrasoft -propalpha
+==================================================================
+---------------
+gamedir: D:\Juegos\Steam\steamapps\common\GarrysMod\garrysmod\
+---------------
+CPU: AMD Ryzen 7 2700 Eight-Core Processor (16 threads)
+	Checking GPU: Radeon RX 5500 XT (discrete), Vulkan 1.4.315, driver 2.0.353
+	rejected, missing VK_KHR_acceleration_structure
+GPU: no usable device, falling back to the CPU
+Compiling in LDR mode
+Reading texlights from 'lights.rad'...
+51 texlights parsed
+Loading d:\juegos\steam\steamapps\common\garrysmod\garrysmod\addons\vjguardfixim_maps_src\maps\src\test.bsp
+0 props added to raytrace
+172 faces
+12 fake patch planes
+456919 square feet [65796472.00 square inches]
+14 Displacements
+41697 Square Feet [6004386.00 Square Inches]
+FindNeighbors:       0...1...2...3...4...5...6...7...8...9...10 (0.0 s)
+172 patches before subdivision
+8172 patches after subdivision
+CreateDirectLights...
+BuildLightVisibility: 0...1...2...3...4...5...6...7...8...9...10 (0.0 s)
+2 lights, 0 styled (0.00 s)
+BuildFacelights:     0...1...2...3...4...5...6...7...8...9...10 (0.4 s)
+BuildVisLeafs:       0...1...2...3...4...5...6...7...8...9...10 (0.0 s)
+transfers 119503, max 182
+transfer lists:   0.9 megs
+Bounce  1 added RGB(6163, 8803, 8390)
+Bounce  2 added RGB(739, 1159, 1130)
+BounceLight: 0.0 s
+Build Patch/Sample Hash Table(s).....Done<0.0018 sec>
+FinalLightFace:      0...1...2...3...4...5...6...7...8...9...10 (0.1 s)
+FinalLightFace Done
+Setting up leaf ambient computation...
+0 of 0 (0% of) surface lights went in leaf ambient cubes.
+ComputeLeafAmbient:  0...1...2...3...4...5...6...7...8...9...10 (0.1 s)
+Writing leaf ambient...done
+Ready to Finish
+
+Object names       Objects/Maxobjs  Fullness 
+------------       ---------------  -------- 
+entities                11/65536    ( 0.0%) 
+models                   5/4096     ( 0.1%) 
+brushes                 14/65536    ( 0.0%) 
+brushsides              84/655350   ( 0.0%) 
+planes                 180/65536    ( 0.3%) 
+vertexes               243/65536    ( 0.4%) 
+nodes                  169/65536    ( 0.3%) 
+texinfos                41/32768    ( 0.1%) 
+texdata                 10/8192     ( 0.1%) 
+dispinfos               14/16384    ( 0.1%) 
+faces                  172/65536    ( 0.3%) 
+hdr faces                0/65536    ( 0.0%) 
+origfaces               56/65536    ( 0.1%) 
+leaves                 175/65536    ( 0.3%) 
+leaffaces              185/65536    ( 0.3%) 
+leafbrushes             81/65536    ( 0.1%) 
+areas                    2/1024     ( 0.2%) 
+surfedges              692/512000   ( 0.1%) 
+edges                  383/256000   ( 0.1%) 
+leafwaterdata            0/32768    ( 0.0%) 
+primitives               0/32768    ( 0.0%) 
+primverts                0/65536    ( 0.0%) 
+primindices              0/65536    ( 0.0%) 
+cubemapsamples           0/1024     ( 0.0%) 
+overlays                 0/8192     ( 0.0%) 
+vertnormalindices      688/256000   ( 0.3%) 
+visdata               1082/16777216 ( 0.0%) 
+entdata               3571/393216   ( 0.9%) 
+LDR ambient table      175/65536    ( 0.3%) 
+HDR ambient table      175/65536    ( 0.3%) 
+LDR worldlights            2       
+HDR worldlights            0       
+LDR lightdata              452936   bytes
+HDR lightdata              0        bytes
+LDR leaf ambient           903     
+HDR leaf ambient           175     
+occluders                  0       
+detail props               0       
+static props               0       
+pakfile                    58333    bytes
+physics                    6896     bytes
+physics terrain            1515     bytes
+
+Level flags = 1
+
+Total triangle count: 344
+Writing d:\juegos\steam\steamapps\common\garrysmod\garrysmod\addons\vjguardfixim_maps_src\maps\src\test.bsp
+0 seconds elapsed
+
+==================================================================
+Date: 2026-12-21 03:53:52
+D:\Juegos\Steam\steamapps\common\GarrysMod\bin\win64\vbsp++.exe -allowdynamicasstatic -notjunc -game D:\Juegos\Steam\steamapps\common\GarrysMod\garrysmod d:\juegos\steam\steamapps\common\garrysmod\garrysmod\addons\vjguardfixim_maps_src\maps\src\test
+==================================================================
+CPU: AMD Ryzen 7 2700 Eight-Core Processor (16 threads)
+---------------
+gamedir: D:\Juegos\Steam\steamapps\common\GarrysMod\garrysmod\
+---------------
+Loading d:\juegos\steam\steamapps\common\garrysmod\garrysmod\addons\vjguardfixim_maps_src\maps\src\test.vmf
+Locating GameData file 'garrysmod.fgd'...
+Parsing GameData file D:\Juegos\Steam\steamapps\common\GarrysMod\bin\garrysmod.fgd
+Parsing GameData file D:\Juegos\Steam\steamapps\common\GarrysMod\bin\base.fgd
+Parsing GameData file D:\Juegos\Steam\steamapps\common\GarrysMod\bin\halflife2.fgd
+Parsing GameData file D:\Juegos\Steam\steamapps\common\GarrysMod\bin\base.fgd
+fixing up env_cubemap materials on brush sides...
+FloodEntities...
+FloodEntities...
+Processing areas...done (0)
+Building Faces...done (0)
+FixTjuncs...
+PruneNodes...
+WriteBSP...
+done (0)
+writing d:\juegos\steam\steamapps\common\garrysmod\garrysmod\addons\vjguardfixim_maps_src\maps\src\test.prt...
+Building visibility clusters...
+done (0)
+Generating blank default cubemaps...
+Generating blank default cubemaps...
+Emitted 19 brushes and 114 brushsides
+Finding displacement neighbors...
+Finding lightmap sample positions...
+Building Physics collision data...
+done (0) (8856 bytes)
+Emitting static props...
+Placing detail props : 0...1...2...3...4...5...6...7...8...9...10
+Compacting texture/material tables...
+Reduced 123 texinfos to 65
+Reduced 12 texdatas to 11 (268 bytes to 246)
+Writing d:\juegos\steam\steamapps\common\garrysmod\garrysmod\addons\vjguardfixim_maps_src\maps\src\test.bsp
+0 seconds elapsed
+
+==================================================================
+Date: 2026-12-21 03:53:52
+D:\Juegos\Steam\steamapps\common\GarrysMod\bin\win64\vvis++.exe -fast -game D:\Juegos\Steam\steamapps\common\GarrysMod\garrysmod d:\juegos\steam\steamapps\common\garrysmod\garrysmod\addons\vjguardfixim_maps_src\maps\src\test
+==================================================================
+CPU: AMD Ryzen 7 2700 Eight-Core Processor (16 threads)
+CPU supports AVX2
+reading d:\juegos\steam\steamapps\common\garrysmod\garrysmod\addons\vjguardfixim_maps_src\maps\src\test.bsp
+reading d:\juegos\steam\steamapps\common\garrysmod\garrysmod\addons\vjguardfixim_maps_src\maps\src\test.prt
+  65 portalclusters
+ 200 numportals
+BasePortalVis:       0...1...2...3...4...5...6...7...8...9...10 (0.0 s)
+Optimized: 5 visible clusters (0.12%)
+Total clusters visible: 4196
+Average clusters visible: 64
+Building PAS...
+Average clusters audible: 65
+visdatasize:1694  compressed from 2080
+writing d:\juegos\steam\steamapps\common\garrysmod\garrysmod\addons\vjguardfixim_maps_src\maps\src\test.bsp
+0 seconds elapsed
+
+==================================================================
+Date: 2026-12-21 03:53:52
+D:\Juegos\Steam\steamapps\common\GarrysMod\bin\win64\vrad++.exe -bounce 2 -noextra -game D:\Juegos\Steam\steamapps\common\GarrysMod\garrysmod d:\juegos\steam\steamapps\common\garrysmod\garrysmod\addons\vjguardfixim_maps_src\maps\src\test -StaticPropLighting -StaticPropPolys -textureshadows -ambientocclusion -extrasoft -propalpha
+==================================================================
+---------------
+gamedir: D:\Juegos\Steam\steamapps\common\GarrysMod\garrysmod\
+---------------
+CPU: AMD Ryzen 7 2700 Eight-Core Processor (16 threads)
+	Checking GPU: Radeon RX 5500 XT (discrete), Vulkan 1.4.315, driver 2.0.353
+	rejected, missing VK_KHR_acceleration_structure
+GPU: no usable device, falling back to the CPU
+Compiling in LDR mode
+Reading texlights from 'lights.rad'...
+51 texlights parsed
+Loading d:\juegos\steam\steamapps\common\garrysmod\garrysmod\addons\vjguardfixim_maps_src\maps\src\test.bsp
+0 props added to raytrace
+225 faces
+12 fake patch planes
+474333 square feet [68304072.00 square inches]
+14 Displacements
+41697 Square Feet [6004386.00 Square Inches]
+FindNeighbors:       0...1...2...3...4...5...6...7...8...9...10 (0.0 s)
+225 patches before subdivision
+10343 patches after subdivision
+CreateDirectLights...
+BuildLightVisibility: 0...1...2...3...4...5...6...7...8...9...10 (0.0 s)
+4 lights, 0 styled (0.00 s)
+BuildFacelights:     0...1...2...3...4...5...6...7...8...9...10 (0.4 s)
+BuildVisLeafs:       0...1...2...3...4...5...6...7...8...9...10 (0.0 s)
+transfers 276978, max 236
+transfer lists:   2.1 megs
+Bounce  1 added RGB(14352, 19611, 19760)
+Bounce  2 added RGB(1935, 2659, 2570)
+BounceLight: 0.0 s
+Build Patch/Sample Hash Table(s).....Done<0.0020 sec>
+FinalLightFace:      0...1...2...3...4...5...6...7...8...9...10 (0.1 s)
+FinalLightFace Done
+Setting up leaf ambient computation...
+0 of 0 (0% of) surface lights went in leaf ambient cubes.
+ComputeLeafAmbient:  0...1...2...3...4...5...6...7...8...9...10 (0.1 s)
+Writing leaf ambient...done
+Ready to Finish
+
+Object names       Objects/Maxobjs  Fullness 
+------------       ---------------  -------- 
+entities                13/65536    ( 0.0%) 
+models                   5/4096     ( 0.1%) 
+brushes                 19/65536    ( 0.0%) 
+brushsides             114/655350   ( 0.0%) 
+planes                 190/65536    ( 0.3%) 
+vertexes               313/65536    ( 0.5%) 
+nodes                  190/65536    ( 0.3%) 
+texinfos                65/32768    ( 0.2%) 
+texdata                 11/8192     ( 0.1%) 
+dispinfos               14/16384    ( 0.1%) 
+faces                  225/65536    ( 0.3%) 
+hdr faces                0/65536    ( 0.0%) 
+origfaces               81/65536    ( 0.1%) 
+leaves                 196/65536    ( 0.3%) 
+leaffaces              240/65536    ( 0.4%) 
+leafbrushes             86/65536    ( 0.1%) 
+areas                    2/1024     ( 0.2%) 
+surfedges              904/512000   ( 0.2%) 
+edges                  524/256000   ( 0.2%) 
+leafwaterdata            0/32768    ( 0.0%) 
+primitives               0/32768    ( 0.0%) 
+primverts                0/65536    ( 0.0%) 
+primindices              0/65536    ( 0.0%) 
+cubemapsamples           0/1024     ( 0.0%) 
+overlays                 0/8192     ( 0.0%) 
+vertnormalindices      900/256000   ( 0.4%) 
+visdata               1694/16777216 ( 0.0%) 
+entdata               4240/393216   ( 1.1%) 
+LDR ambient table      196/65536    ( 0.3%) 
+HDR ambient table      196/65536    ( 0.3%) 
+LDR worldlights            4       
+HDR worldlights            0       
+LDR lightdata              523940   bytes
+HDR lightdata              0        bytes
+LDR leaf ambient           1137    
+HDR leaf ambient           196     
+occluders                  0       
+detail props               0       
+static props               0       
+pakfile                    58333    bytes
+physics                    8856     bytes
+physics terrain            1515     bytes
+
+Level flags = 1
+
+Total triangle count: 450
+Writing d:\juegos\steam\steamapps\common\garrysmod\garrysmod\addons\vjguardfixim_maps_src\maps\src\test.bsp
+0 seconds elapsed
+
+==================================================================
+Date: 2026-12-21 05:25:56
+D:\Juegos\Steam\steamapps\common\GarrysMod\bin\win64\vbsp++.exe -allowdynamicasstatic -notjunc -game D:\Juegos\Steam\steamapps\common\GarrysMod\garrysmod d:\juegos\steam\steamapps\common\garrysmod\garrysmod\addons\vjguardfixim_maps_src\maps\src\test
+==================================================================
+CPU: AMD Ryzen 7 2700 Eight-Core Processor (16 threads)
+---------------
+gamedir: D:\Juegos\Steam\steamapps\common\GarrysMod\garrysmod\
+---------------
+Loading d:\juegos\steam\steamapps\common\garrysmod\garrysmod\addons\vjguardfixim_maps_src\maps\src\test.vmf
+Locating GameData file 'garrysmod.fgd'...
+Parsing GameData file D:\Juegos\Steam\steamapps\common\GarrysMod\bin\garrysmod.fgd
+Parsing GameData file D:\Juegos\Steam\steamapps\common\GarrysMod\bin\base.fgd
+Parsing GameData file D:\Juegos\Steam\steamapps\common\GarrysMod\bin\halflife2.fgd
+Parsing GameData file D:\Juegos\Steam\steamapps\common\GarrysMod\bin\base.fgd
+fixing up env_cubemap materials on brush sides...
+FloodEntities...
+FloodEntities...
+Processing areas...done (0)
+Building Faces...done (0)
+FixTjuncs...
+PruneNodes...
+WriteBSP...
+done (0)
+writing d:\juegos\steam\steamapps\common\garrysmod\garrysmod\addons\vjguardfixim_maps_src\maps\src\test.prt...
+Building visibility clusters...
+done (0)
+Generating blank default cubemaps...
+Generating blank default cubemaps...
+Emitted 25 brushes and 155 brushsides
+Finding displacement neighbors...
+Finding lightmap sample positions...
+Building Physics collision data...
+done (0) (11451 bytes)
+Emitting static props...
+Placing detail props : 0...1...2...3...4...5...6...7...8...9...10
+Water found with no water_lod_control entity, creating a default one.
+Compacting texture/material tables...
+Reduced 144 texinfos to 82
+Reduced 15 texdatas to 13 (351 bytes to 289)
+Writing d:\juegos\steam\steamapps\common\garrysmod\garrysmod\addons\vjguardfixim_maps_src\maps\src\test.bsp
+0 seconds elapsed
+
+==================================================================
+Date: 2026-12-21 05:25:56
+D:\Juegos\Steam\steamapps\common\GarrysMod\bin\win64\vvis++.exe -fast -game D:\Juegos\Steam\steamapps\common\GarrysMod\garrysmod d:\juegos\steam\steamapps\common\garrysmod\garrysmod\addons\vjguardfixim_maps_src\maps\src\test
+==================================================================
+CPU: AMD Ryzen 7 2700 Eight-Core Processor (16 threads)
+CPU supports AVX2
+reading d:\juegos\steam\steamapps\common\garrysmod\garrysmod\addons\vjguardfixim_maps_src\maps\src\test.bsp
+reading d:\juegos\steam\steamapps\common\garrysmod\garrysmod\addons\vjguardfixim_maps_src\maps\src\test.prt
+  91 portalclusters
+ 292 numportals
+BasePortalVis:       0...1...2...3...4...5...6...7...8...9...10 (0.0 s)
+Optimized: 21 visible clusters (0.26%)
+Total clusters visible: 8202
+Average clusters visible: 90
+Building PAS...
+Average clusters audible: 91
+visdatasize:2916  compressed from 2912
+writing d:\juegos\steam\steamapps\common\garrysmod\garrysmod\addons\vjguardfixim_maps_src\maps\src\test.bsp
+0 seconds elapsed
+
+==================================================================
+Date: 2026-12-21 05:25:56
+D:\Juegos\Steam\steamapps\common\GarrysMod\bin\win64\vrad++.exe -bounce 2 -noextra -game D:\Juegos\Steam\steamapps\common\GarrysMod\garrysmod d:\juegos\steam\steamapps\common\garrysmod\garrysmod\addons\vjguardfixim_maps_src\maps\src\test -StaticPropLighting -StaticPropPolys -textureshadows -ambientocclusion -extrasoft -propalpha
+==================================================================
+---------------
+gamedir: D:\Juegos\Steam\steamapps\common\GarrysMod\garrysmod\
+---------------
+CPU: AMD Ryzen 7 2700 Eight-Core Processor (16 threads)
+	Checking GPU: Radeon RX 5500 XT (discrete), Vulkan 1.4.315, driver 2.0.353
+	rejected, missing VK_KHR_acceleration_structure
+GPU: no usable device, falling back to the CPU
+Compiling in LDR mode
+Reading texlights from 'lights.rad'...
+51 texlights parsed
+Loading d:\juegos\steam\steamapps\common\garrysmod\garrysmod\addons\vjguardfixim_maps_src\maps\src\test.bsp
+0 props added to raytrace
+288 faces
+12 fake patch planes
+481808 square feet [69380416.00 square inches]
+14 Displacements
+41697 Square Feet [6004386.00 Square Inches]
+FindNeighbors:       0...1...2...3...4...5...6...7...8...9...10 (0.0 s)
+288 patches before subdivision
+11224 patches after subdivision
+CreateDirectLights...
+BuildLightVisibility: 0...1...2...3...4...5...6...7...8...9...10 (0.0 s)
+4 lights, 0 styled (0.00 s)
+BuildFacelights:     0...1...2...3...4...5...6...7...8...9...10 (0.4 s)
+BuildVisLeafs:       0...1...2...3...4...5...6...7...8...9...10 (0.0 s)
+transfers 318971, max 242
+transfer lists:   2.4 megs
+Bounce  1 added RGB(15824, 21423, 21407)
+Bounce  2 added RGB(2168, 2979, 2857)
+BounceLight: 0.0 s
+Build Patch/Sample Hash Table(s).....Done<0.0022 sec>
+FinalLightFace:      0...1...2...3...4...5...6...7...8...9...10 (0.1 s)
+FinalLightFace Done
+Setting up leaf ambient computation...
+0 of 0 (0% of) surface lights went in leaf ambient cubes.
+ComputeLeafAmbient:  0...1...2...3...4...5...6...7...8...9...10 (0.1 s)
+Writing leaf ambient...done
+Ready to Finish
+
+Object names       Objects/Maxobjs  Fullness 
+------------       ---------------  -------- 
+entities                14/65536    ( 0.0%) 
+models                   5/4096     ( 0.1%) 
+brushes                 25/65536    ( 0.0%) 
+brushsides             155/655350   ( 0.0%) 
+planes                 212/65536    ( 0.3%) 
+vertexes               392/65536    ( 0.6%) 
+nodes                  238/65536    ( 0.4%) 
+texinfos                82/32768    ( 0.3%) 
+texdata                 13/8192     ( 0.2%) 
+dispinfos               14/16384    ( 0.1%) 
+faces                  288/65536    ( 0.4%) 
+hdr faces                0/65536    ( 0.0%) 
+origfaces              114/65536    ( 0.2%) 
+leaves                 244/65536    ( 0.4%) 
+leaffaces              315/65536    ( 0.5%) 
+leafbrushes            110/65536    ( 0.2%) 
+areas                    2/1024     ( 0.2%) 
+surfedges             1150/512000   ( 0.2%) 
+edges                  702/256000   ( 0.3%) 
+leafwaterdata            1/32768    ( 0.0%) 
+primitives               0/32768    ( 0.0%) 
+primverts                0/65536    ( 0.0%) 
+primindices              0/65536    ( 0.0%) 
+cubemapsamples           0/1024     ( 0.0%) 
+overlays                 0/8192     ( 0.0%) 
+vertnormalindices     1146/256000   ( 0.4%) 
+visdata               2916/16777216 ( 0.0%) 
+entdata               4340/393216   ( 1.1%) 
+LDR ambient table      244/65536    ( 0.4%) 
+HDR ambient table      244/65536    ( 0.4%) 
+LDR worldlights            4       
+HDR worldlights            0       
+LDR lightdata              570376   bytes
+HDR lightdata              0        bytes
+LDR leaf ambient           1443    
+HDR leaf ambient           244     
+occluders                  0       
+detail props               0       
+static props               0       
+pakfile                    58622    bytes
+physics                    11451    bytes
+physics terrain            1515     bytes
+
+Level flags = 1
+
+Total triangle count: 570
+Writing d:\juegos\steam\steamapps\common\garrysmod\garrysmod\addons\vjguardfixim_maps_src\maps\src\test.bsp
+0 seconds elapsed

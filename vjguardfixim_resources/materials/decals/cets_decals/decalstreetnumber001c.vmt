@@ -2,7 +2,7 @@
 {
 	// Original shader: DecalBaseTimesLightmapAlphaBlend
 	"$translucent" 1
-	"$basetexture" "Decals/\decalstreetnumber001c"
+	"$basetexture" "Decals/cets_decals/decalstreetnumber001c"
 	"$decal" 1
 	"$decalscale" 0.25
 }

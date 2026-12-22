@@ -59,7 +59,29 @@ function ENT:DeathEffects(data,phys)
 
 		VJ.EmitSound(self, "weapons/underwater_explode" .. math.random(3, 4) .. ".wav", 80, 100)
 		util.ScreenShake(myPos, 5, 35, 1, 313)
-		ParticleEffect("nigga_fire", myPos, defAngle)
+		
+VJ_CETS_CreateBubbles(self, {
+    Offset = Vector(0, 0, 0),
+    BoxSize = Vector(64, -64, 2),
+
+    Amount = 64,
+
+    SpeedMin = 35,
+    SpeedMax = 65,
+
+    SizeMin = 2,
+    SizeMax = 8,
+
+    LifeMin = 2,
+    LifeMax = 6,
+
+    AlphaMin = 4,
+    AlphaMax = 128,
+
+    Color = Color(255, 255, 255),
+
+    Texture = "effects/bubble"
+})
 	else
 		ParticleEffect("nigga_fire", myPos, defAngle)
 		VJ.EmitSound(self, "ambient/fire/mtov_flame" .. math.random(1, 3) .. ".wav", 90)
@@ -82,8 +104,6 @@ function ENT:DeathEffects(data,phys)
 			self.FireThrows:SetPos(self:GetPos() + Vector(math.random(-86, 86), math.random(-86, 86), 0))
 			self.FireThrows:Spawn()
 			self.FireThrows:Activate() 
-			self.FireThrows:SetOwner(self)
-			self:SetGroundEntity(NULL)
 		end
 	end
 end

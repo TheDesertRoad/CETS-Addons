@@ -1,6 +1,6 @@
 "Lightmappedgeneric"
 {
-	"$basetexture" "decals\hr_decals\plaster_stain_9"
+	"$basetexture" "decals\cets_decals/plaster_stain_9"
 
 	"$translucent" 1
 	"$decal" 1

@@ -2,6 +2,6 @@
 {
 	// Original shader: DecalBaseTimesLightmapAlphaBlend
 	"$translucent" 1
-	"$basetexture" "Decals/combineredstripe001a"
+	"$basetexture" "Decals/cets_decals/combineredstripe001a"
 	"$decal" 1
 }

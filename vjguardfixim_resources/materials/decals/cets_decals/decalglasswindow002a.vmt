@@ -1,6 +1,6 @@
 "DecalBaseTimesLightmapAlphaBlendSelfIllum"
 {
-	"$basetexture" "Decals/decalglasswindow002a"
-	"$selfillumtexture" "decals/decalglasswindowmask002a"
+	"$basetexture" "Decals/cets_decals/decalglasswindow002a"
+	"$selfillumtexture" "decals/cets_decals/decalglasswindowmask002a"
 	"$decalscale" 0.25
 }

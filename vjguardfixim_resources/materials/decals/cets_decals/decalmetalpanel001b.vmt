@@ -1,6 +1,6 @@
 "DecalModulate"
 {
-	"$basetexture" "Decals/decalmetalpanel001b"
+	"$basetexture" "Decals/cets_decals/decalmetalpanel001b"
 	"$decalscale" 0.10
 	"%keywords" "combine"
 }

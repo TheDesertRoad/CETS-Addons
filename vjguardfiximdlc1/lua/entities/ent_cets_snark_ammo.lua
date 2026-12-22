@@ -2,6 +2,7 @@ AddCSLuaFile()
 ENT.Type = "anim"
 ENT.Base = "prop_vj_animatable"
 ENT.PrintName = "Snark Entrails"
+ENT.SubCategory = "Ammo and Items"
 ENT.Author = false
 ENT.Category = "Half-Life 2"
 ENT.Editable = true

@@ -2,7 +2,7 @@
 {
 	// Original shader: DecalBaseTimesLightmapAlphaBlend
 	"$translucent" 1
-	"$basetexture" "Decals/decalmetalhatch006a"
+	"$basetexture" "Decals/cets_decals/decalmetalhatch006a"
 	"$decal" 1
 	"$decalscale" 0.25
 	"%keywords" "airexchange,borealis"

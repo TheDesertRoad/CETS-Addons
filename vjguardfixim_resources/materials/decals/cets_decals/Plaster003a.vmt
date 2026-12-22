@@ -3,7 +3,7 @@
 	// Original shader: DecalBaseTimesLightmapAlphaBlend
 	//"$translucent" 1
 	"$alphatest" 1	
-	"$basetexture" "Decals/Plaster003a"
+	"$basetexture" "Decals/cets_decals/Plaster003a"
 	"$decal" 1
 	"$decalscale" .25
 }

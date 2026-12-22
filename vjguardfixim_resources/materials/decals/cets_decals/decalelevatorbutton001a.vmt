@@ -1,7 +1,7 @@
 "DecalBaseTimesLightmapAlphaBlendSelfIllum"
 {
-	"$basetexture" "Decals/decalelevatorbutton001a"
-	"$selfillumtexture" "decals/decalelevatorbuttonmask001a"
+	"$basetexture" "Decals/cets_decals/decalelevatorbutton001a"
+	"$selfillumtexture" "decals/cets_decals/decalelevatorbuttonmask001a"
 	"$decalscale" 0.25
 	"%keywords" "c17downtown,c17skyscraper"
 }
