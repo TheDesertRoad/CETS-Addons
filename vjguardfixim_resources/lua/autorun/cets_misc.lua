@@ -33,6 +33,48 @@ player_manager.AddValidModel("Cultist", "models/headcrab_cultists/player_cultist
 ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 if SERVER then
 ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+//INVISIBILITY
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+	local function ToggleInvisibility(ply)
+		if not IsValid(ply) or not ply:IsPlayer() then return end
+
+		local isHidden = not (ply.IsCustomHidden or false)
+
+		ply.IsCustomHidden = isHidden
+		ply:SetNoDraw(isHidden)
+		ply:DrawShadow(not isHidden)
+		ply:SetNoTarget(isHidden)
+
+		local wep = ply:GetActiveWeapon()
+
+		if IsValid(wep) then
+			wep:SetNoDraw(isHidden)
+			wep:DrawShadow(not isHidden)
+		end
+	end
+
+	concommand.Add("cets_toggle_invisibility", function(ply, cmd, args)
+		ToggleInvisibility(ply)
+		ply:EmitSound("hl1/r_tele1.wav", 100, 100)
+		ParticleEffect("xenpor_arc_01_gas_racex", ply:GetPos(), Angle(0, 0, 0), nil)
+		ParticleEffect("xenpor_arc_01_floaters_rx", ply:GetPos(), Angle(0, 0, 0), nil)
+	end)
+
+
+	hook.Add("PlayerSwitchWeapon", "HideSwitchedWeaponIfInvis", function(ply, oldWep, newWep)
+		if ply.IsCustomHidden then
+			if IsValid(newWep) then
+				newWep:SetNoDraw(true)
+				newWep:DrawShadow(false)
+			end
+		else
+			if IsValid(newWep) then
+				newWep:SetNoDraw(false)
+				newWep:DrawShadow(true)
+			end
+		end
+	end)
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 //JUMPMODULE
 ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 	concommand.Add("cets_remove_longjump", function(ply)
